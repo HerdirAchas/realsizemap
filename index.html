@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real size map</title>
+<meta name="description" content="Drag countries, cities, rivers, empires and even places from space across the map and see how big they really are.">
+<meta property="og:title" content="Real size map: how big is it really?">
+<meta property="og:description" content="Drag countries across the map and see their true size.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://realsizemap.com/">
+<meta property="og:site_name" content="Real size map">
+<meta property="og:image" content="https://realsizemap.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://realsizemap.com/og.png">
+<link rel="canonical" href="https://realsizemap.com/">
+<meta name="claude:search" content="An interactive world map that shows how big countries, cities, rivers, lakes, rainforests and the European Union really are. Search for a country or tap it, then drag it across the Mercator map: it shrinks as it moves toward the equator and grows toward the poles, with its true area, a comparison to other countries and how much the map exaggerates it at each spot. Similar to a true-size-of-countries comparison tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--ocean:light-dark(#d5e6f3,#0f2233);--land:light-dark(#f7f4ec,#243a4f);--border:light-dark(#b7c4cf,#3d566c);--ink:light-dark(#13212c,#eef3f7);--dim:light-dark(#5b6b78,#9fb2c2);--panel:light-dark(#ffffff,#15283a);--line:light-dark(#e3e9ee,#27405a);--acc:#e4572e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ocean);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:Sora,Inter,sans-serif;margin:0;line-height:1.1}
+button,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh}
+header{display:flex;gap:14px;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line);z-index:3}
+header h1{font-size:20px;white-space:nowrap}
+header h1 span{color:var(--acc)}
+.search{position:relative;flex:1;max-width:420px;margin-left:auto}
+.search input{width:100%;min-height:44px;border:1px solid var(--border);background:var(--ocean);border-radius:999px;padding:0 18px}
+.results{position:absolute;top:50px;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0003;list-style:none;margin:0;padding:6px;z-index:5;max-height:320px;overflow:auto}
+.results button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;min-height:44px}
+.results button:hover,.results button.on{background:var(--ocean)}
+.results small{color:var(--dim)}
+.results span{display:grid}.results small.k{font-size:12px}
+.search{min-width:0}
+.langsel{position:relative;flex:none;display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 12px;border:1px solid var(--border);border-radius:999px;font-weight:600;font-size:13px;color:var(--ink);background:var(--panel);cursor:pointer}
+.langsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.langsel:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.foot{font-size:13px;color:var(--dim);margin:18px 0 0}
+.foot button{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;font-size:13px;cursor:pointer}
+.shareBtn{position:absolute;top:12px;z-index:2;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;font-size:13px;box-shadow:0 4px 12px #0002;cursor:pointer}
+.shareBtn{right:calc(var(--pw) + 24px);background:var(--acc);border-color:var(--acc);color:#fff}
+@media(max-width:620px){.shareBtn{top:10px;height:38px;padding:0 12px;right:10px}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:14px 0}
+.abox .sgrid a,.sgrid button{display:flex;align-items:center;gap:9px;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;cursor:pointer}
+.sgrid a:hover,.sgrid button:hover{background:var(--ocean)}
+.sgrid i{width:12px;height:12px;border-radius:50%;background:var(--b);flex:none}
+.scopy{display:flex;gap:8px}.scopy input{flex:1;min-width:0;min-height:42px;border:1px solid var(--border);border-radius:10px;padding:0 10px;background:var(--ocean);color:var(--ink);font-size:13px}
+.scopy button{min-height:42px;padding:0 14px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-weight:600;white-space:nowrap}
+.about{position:fixed;inset:0;z-index:20;background:#0006;display:grid;place-items:center;padding:16px}
+.about[hidden]{display:none}
+.abox{position:relative;background:var(--panel);border-radius:18px;max-width:480px;width:100%;max-height:100%;overflow:auto;padding:22px 22px 18px;box-shadow:0 20px 50px #0004;font-size:15px;line-height:1.55}
+.abox h2{font-size:20px;margin:0 40px 10px 0}.abox h3{font-size:14px;margin:16px 0 4px;color:var(--dim)}
+.abox p{margin:0 0 10px}.abox .small{font-size:13px;color:var(--dim)}.abox a{color:var(--acc)}
+.abox .by{padding:10px 12px;background:var(--ocean);border-radius:12px}
+.abox .bclose{position:absolute;top:12px;right:12px}
+@media(max-width:620px){.langsel{padding:0 9px;height:40px}.langsel svg{display:none}}
+@media(max-width:620px){header{gap:10px;padding:8px 12px}header h1{font-size:16px}.search{max-width:none;margin:0}.search input{min-height:40px;padding:0 14px}}
+</style>
+<div class="app">
+<header>
+  <h1>Real <span>size</span> map</h1>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search a country, city, river, Mars…" autocomplete="off" aria-label="Search a country">
+    <ul class="results" id="res" hidden></ul>
+  </div>
+  <label class="langsel" title="Language"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span id="langCode">EN</span><select id="lang" aria-label="Language"></select></label>
+</header>
+
+<style>
+.stage{position:relative;overflow:hidden;--pw:360px}
+@media(min-width:621px){.stage.pc{--pw:64px}}
+#map{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#map:active{cursor:grabbing}
+.ocean{fill:var(--ocean)}
+.grat{fill:none;stroke:var(--border);stroke-opacity:.35;stroke-width:.6;vector-effect:non-scaling-stroke}
+.eq{fill:none;stroke:var(--acc);stroke-opacity:.55;stroke-width:1.2;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}
+.base path{fill:var(--land);stroke:var(--border);stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer}
+.base path:hover{fill:light-dark(#ece5d5,#2d4860)}
+.ov path{fill-opacity:.78;stroke-width:1.6;vector-effect:non-scaling-stroke;cursor:move}
+.ov path.dragging{fill-opacity:.9}
+.ov path.line{stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.lbl{font:600 13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round;pointer-events:none;text-anchor:middle}
+.eqlbl{font:600 11px Inter,sans-serif;fill:var(--acc);pointer-events:none}
+.zoom{position:absolute;left:12px;bottom:12px;display:grid;gap:6px;z-index:2}
+.zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:20px;font-weight:600;box-shadow:0 4px 12px #0002}
+.viewbar{position:absolute;left:12px;right:calc(var(--pw) + 36px);bottom:14px;display:flex;justify-content:center;z-index:2;pointer-events:none}
+.viewbar>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 8px 24px #0002;pointer-events:auto;max-width:100%}
+.viewbar span{font-size:14px;color:var(--dim);padding:0 8px}
+.viewbar button{min-height:40px;border-radius:999px;padding:0 16px;font-weight:600;font-size:14px;display:inline-flex;gap:8px;align-items:center;border:0}
+.vb1{background:var(--acc);color:#fff}.vb2{background:var(--ocean);color:var(--ink)}
+.viewbar .vbs{min-height:34px;padding:0 12px;font-size:13px;background:var(--panel);color:var(--ink)}
+#vbFlat:has(#vbInfo[hidden]){padding:2px}
+.tour{position:absolute;z-index:5;left:50%;top:16px;transform:translateX(calc(-50% - 182px));width:min(420px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 44px #0004;padding:16px 18px}
+.tour .step{margin:0;font-size:12px;font-weight:600;color:var(--acc)}
+.tour h3{font:600 19px/1.25 Sora,sans-serif;margin:4px 0 6px}
+.tour p{margin:0;color:var(--ink)}
+.tour .tacts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.tour button{min-height:40px;border-radius:999px;padding:0 16px;font-weight:600;font-size:14px;border:0}
+@media(max-width:620px){.tour{transform:translateX(-50%);top:8px;bottom:auto;width:calc(100% - 16px);padding:12px 14px;border-radius:16px}.tour h3{font-size:16px;margin:2px 0 4px}.tour p{font-size:14px;line-height:1.45}.tour .tacts{margin-top:10px}.tour button{min-height:36px}}
+@media(max-width:620px){.viewbar{left:8px;right:8px;top:auto;bottom:calc(var(--sh-px,46vh) + 10px);justify-content:center}.viewbar>div{flex-wrap:nowrap;padding:4px;gap:4px}.viewbar button{min-height:38px;padding:0 12px;font-size:13px;white-space:nowrap}#vbInfo{display:none!important}.viewbar>div{border-radius:18px}.viewbar span{font-size:13px}}
+.tip{position:absolute;z-index:4;width:290px;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;box-shadow:0 14px 34px #0003;padding:12px 14px;pointer-events:none;font-size:14px}
+.tip.pin{pointer-events:auto}
+.tip b{font:600 16px Sora,sans-serif;display:block;padding-right:24px}
+.tip .kind{font-size:12px;color:var(--dim)}
+.tip .area{font-size:19px;font-weight:600;margin:4px 0 2px}.tip .area small{font-size:13px;color:var(--dim);font-weight:500}
+.tip .desc{margin:4px 0}.tip .dist{color:var(--dim);font-size:13px}.tip .dist em{font-style:normal;font-weight:600;color:var(--c)}
+.tip .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tip .acts a,.tip .acts button{border:1px solid var(--line);background:none;border-radius:999px;padding:0 12px;min-height:34px;font-size:13px;display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}
+.tip .acts a{background:var(--ocean)}
+.tip .close{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;background:none;border-radius:50%;font-size:18px;color:var(--dim)}
+.tip .hint{font-size:12px;color:var(--dim);margin-top:8px}
+.tip.dock{left:8px!important;right:8px;top:8px!important;width:auto;max-width:none;padding:10px 12px}
+.tip.dock .hint{display:none}.tip.dock .desc{display:none}
+.tip.dock .acts{flex-wrap:wrap}.tip.dock .acts a,.tip.dock .acts button{white-space:nowrap;padding:0 12px}.tip.dock .acts a,.tip.dock .acts button{min-height:40px;font-size:14px}
+.tip.dock .rm{margin-left:auto;background:#e4572e!important;color:#fff!important;border-color:#e4572e!important;font-weight:600}
+.tip.dock .close{width:40px;height:40px;font-size:22px;top:2px;right:2px}
+.fast{fill:var(--land);stroke:var(--border);stroke-width:.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.credits{font-size:12px;color:var(--dim);margin:16px 0 0}.credits a{color:inherit}
+.sphere{fill:var(--ocean);stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font:600 18px Sora,sans-serif;color:var(--dim)}
+</style>
+<main class="stage" id="stage">
+  <svg id="map" aria-label="World map"></svg>
+  <p class="loading" id="loading">Loading the world…</p>
+  <div class="viewbar" id="viewbar">
+    <div id="vbFlat"><button class="vbs" id="toGlobe"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Turn into a globe</button><span id="vbInfo" hidden></span><button class="vb2" id="resetCentre" hidden>Back to normal</button></div>
+    <div id="vbGlobe" hidden><button class="vb1" id="flatten">Flatten from here</button><button class="vb2" id="cancelGlobe">Back to the flat map</button><button class="vb2" id="replay">?</button></div>
+  </div>
+  <div class="tour" id="tour" hidden><p class="step" id="tourStep"></p><h3 id="tourH"></h3><p id="tourP"></p><div class="tacts"><button class="vb2" id="tourSkip">Skip</button><button class="vb1" id="tourNext">Next</button></div></div>
+  <div class="tip" id="tip" hidden></div>
+  <button class="shareBtn" id="shareBtn"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="18" cy="5" r="2.5" fill="currentColor"/><circle cx="6" cy="12" r="2.5" fill="currentColor"/><circle cx="18" cy="19" r="2.5" fill="currentColor"/><path d="M8.2 10.9 15.8 6.2M8.2 13.1l7.6 4.7" stroke="currentColor" stroke-width="2"/></svg><span id="shareLbl">Share</span></button>
+  <button class="collapse" id="collapse" aria-label="Hide menu">›</button>
+  <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Reset view" style="font-size:15px">⤢</button></div>
+
+<style>
+.panel{position:absolute;top:12px;right:12px;width:var(--pw);transition:width .25s;max-height:calc(100% - 24px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px #0003;z-index:2;overflow:hidden}
+.phead{padding:16px 16px 0;flex:none}
+.pbody{overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px;min-height:0;flex:1}
+.handle{display:none}
+.panel h2{font-size:18px;margin-bottom:6px}
+.panel p{margin:0 0 12px;color:var(--dim)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--ocean);border-radius:14px;padding:4px;margin-bottom:6px}
+.tabs button{display:grid;justify-items:center;align-content:center;gap:3px;border:0;background:none;border-radius:10px;min-height:54px;padding:6px 1px;font-weight:600;font-size:11px;letter-spacing:-.01em;color:var(--dim);cursor:pointer}
+.tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.tabs button[aria-selected=true] svg{stroke:var(--acc)}
+.seg{display:grid;grid-template-columns:1fr 1fr;margin:0 0 10px;border-bottom:1px solid var(--line)}
+.seg button{border:0;background:none;min-height:40px;font-weight:600;font-size:14px;color:var(--dim);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.seg button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.seg small,.subs small{font-weight:500;font-size:12px;color:var(--dim);margin-left:5px}
+.subs{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.subs button{border:1px solid var(--line);background:none;border-radius:999px;min-height:34px;padding:0 12px;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer}
+.subs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.subs button[aria-pressed=true] small{color:#ffffffb3}
+.lctl{display:flex;gap:6px;position:sticky;top:0;z-index:1;background:var(--panel);padding:4px 0 6px}
+.lctl input{flex:1;min-width:0;min-height:38px;border:1px solid var(--border);background:var(--ocean);border-radius:999px;padding:0 14px;font-size:14px;color:var(--ink)}
+.lctl button{border:1px solid var(--line);background:none;border-radius:999px;padding:0 12px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--ink);cursor:pointer}
+.allhint{font-size:12px!important;margin:0 0 4px!important}
+.blist{display:grid}
+.blist button{position:relative;display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;border-radius:8px;padding:8px 6px 11px;text-align:left;font-size:14px;color:var(--ink);cursor:pointer}
+.blist button:hover{background:var(--ocean)}
+.blist .nm{flex:1;min-width:0}.blist .sz{color:var(--dim);font-size:12px;white-space:nowrap}
+.blist i{position:absolute;left:6px;bottom:4px;height:3px;border-radius:2px;width:calc((100% - 12px) * var(--w));background:var(--acc);opacity:.28}
+.blist b{display:none;width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.blist button.on{font-weight:600}.blist button.on b{display:block}.blist button.on i{background:var(--c);opacity:.6}
+.blist .none{padding:8px 6px}
+.collapse{position:absolute;top:30px;right:calc(var(--pw) + 12px);z-index:3;width:26px;height:52px;border:1px solid var(--line);border-right:0;background:var(--panel);border-radius:12px 0 0 12px;box-shadow:-4px 4px 12px #0002;font-size:20px;line-height:1;color:var(--dim);cursor:pointer;transition:right .25s}
+.collapse:hover{color:var(--ink)}
+@media(min-width:621px){.stage.pc .seg,.stage.pc .pbody{display:none}.stage.pc .phead{padding:8px}.stage.pc .tabs{grid-template-columns:1fr;margin:0;padding:3px}.stage.pc .tabs span{display:none}.stage.pc .tabs button{min-height:46px}}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 2px 8px #0001}
+#sugg h2{font-size:18px;margin:4px 0 6px}
+.ov path.est{stroke-dasharray:7 4}
+#presets .sec:first-child,#presets2 .sec:first-child{margin-top:4px}
+.presets button{border:1px solid var(--line);background:var(--ocean);border-radius:999px;padding:0 14px;min-height:40px;font-weight:500;font-size:14px}
+.presets button:hover{border-color:var(--acc)}
+.items{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+.it{border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;border-left:6px solid var(--c);display:flex;align-items:center;gap:8px}
+.it .nm{flex:1;text-align:left;background:none;border:0;padding:6px 0;font:600 15px Sora,sans-serif;display:grid}
+.it .nm small{font:500 13px Inter,sans-serif;color:var(--dim)}
+.items-hint{font-size:13px;color:var(--dim);margin:-4px 0 10px}
+.it b{font:600 16px Sora,sans-serif;flex:1}
+.it .x{border:0;background:none;width:36px;height:36px;border-radius:50%;font-size:20px;color:var(--dim)}
+.it .x:hover{background:var(--ocean)}
+.clear{border:0;background:none;color:var(--dim);text-decoration:underline;padding:4px 0;font-size:14px}
+.sec{font-size:12px;color:var(--dim);margin:14px 0 8px;font-weight:600}
+@media(max-width:620px){
+  .panel{top:auto;bottom:0;right:0;left:0;width:auto;max-height:none;height:var(--sh,46%);border-radius:20px 20px 0 0;border-bottom:0;box-shadow:0 -8px 30px #0003;transition:height .28s cubic-bezier(.2,.8,.2,1)}
+  .panel.dragging{transition:none}
+  .panel.peek .pbody,.panel.peek .seg{visibility:hidden}
+  .collapse{display:none}
+  .stage.sfull .viewbar,.stage.sfull .zoom{display:none}
+  .panel.closed .tabs{visibility:hidden}
+  .phead{padding:0 14px;touch-action:none}
+  .handle{display:flex;justify-content:center;align-items:center;width:100%;height:28px;border:0;background:none;padding:0;cursor:grab}
+  .handle span{width:44px;height:5px;border-radius:3px;background:var(--border)}
+  .tabs{margin-bottom:10px}
+  .pbody{padding:0 14px 20px}
+  .zoom{bottom:auto;top:10px;left:10px;gap:4px}
+  .zoom button{width:38px;height:38px;border-radius:10px;font-size:18px}
+}
+</style>
+  <aside class="panel" id="panel">
+   <div class="phead" id="phead">
+    <button class="handle" id="sheetHandle" aria-label="Show or hide the menu"><span></span></button>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="seg" id="seg"></div>
+   </div>
+   <div class="pbody" id="pbody">
+    <div id="ideas">
+     <ul class="items" id="items"></ul>
+     <button class="clear" id="clear" hidden>Clear all</button>
+     <div id="sugg"></div>
+    </div>
+    <div id="all" hidden>
+     <div class="subs" id="subs"></div>
+     <div class="lctl"><input id="bq" type="search" placeholder="Filter…" autocomplete="off" aria-label="Filter"><button id="sortBtn"></button></div>
+     <p class="allhint" id="allHint"></p>
+     <div class="blist" id="blist"></div>
+    </div>
+    <p class="foot"><button id="aboutBtn">About this map</button> · Johannes Frauscher</p>
+   </div>
+  </aside>
+</main>
+</div>
+<div class="about" id="share" hidden role="dialog" aria-modal="true"><div class="abox"><button class="bclose" id="shareClose" aria-label="Close">×</button><h2 id="shareH">Share</h2><p class="small" id="shareTxt"></p><div class="sgrid" id="sgrid"></div><div class="scopy"><input id="shareUrl" readonly aria-label="Link"><button id="copyBtn">Copy link</button></div></div></div>
+<div class="about" id="about" hidden role="dialog" aria-modal="true"><div class="abox"><button class="bclose" id="aboutClose" aria-label="Close">×</button><div id="aboutBody"></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+{
+const R_KM=6371.0088;
+/* ---- languages ---- */
+const I18N={"es":{"Search a country, city, river, Mars…":"Busca un país, ciudad, río, Marte…","Search a place, Mars…":"Busca un lugar, Marte…","Loading the world…":"Cargando el mundo…","Turn into a globe":"Convertir en globo","Back to normal":"Volver a lo normal","Normal map":"Mapa normal","Flatten from here":"Aplanar desde aquí","Flatten here":"Aplanar aquí","Back to the flat map":"Volver al mapa plano","Back":"Volver","Skip":"Saltar","Next":"Siguiente","Got it":"Entendido","Step {i} of {n}":"Paso {i} de {n}","Your new map":"Tu nuevo mapa","True to size along your line":"Tamaño real a lo largo de tu línea","Places near the dashed line are now shown at their real size. Far from it, they get stretched, just like Greenland on the normal map. Drag a country away from the line to watch it grow.":"Los lugares cerca de la línea discontinua ahora se muestran a su tamaño real. Lejos de ella se estiran, igual que Groenlandia en el mapa normal. Arrastra un país lejos de la línea y verás cómo crece.","Filter…":"Filtrar…","Nothing found.":"No se encontró nada.","Browse everything ▾":"Explorar todo ▾","Browse all space objects ▾":"Ver todos los objetos espaciales ▾","Browse all empires ▾":"Ver todos los imperios ▾","Clear all":"Borrar todo","Equator":"Ecuador","Centre line: no distortion":"Línea central: sin distorsión","Your new centre line":"Tu nueva línea central","Centred on {c}":"Centrado en {c}","Send home":"Devolver a su sitio","✕ Remove":"✕ Quitar","Click to keep this open":"Haz clic para dejarlo abierto","Tap a shape for details. Double-tap it to remove it.":"Toca una forma para ver detalles. Tócala dos veces para quitarla.","Point at a shape for details. Double-click or right-click it to remove it.":"Pasa el ratón por una forma para ver detalles. Haz doble clic o clic derecho para quitarla.","{r}× the size of {n}":"{r}× el tamaño de {n}","{r}× as long as {n}":"{r}× la longitud de {n}","{r}× smaller than {n}":"{r}× más pequeño que {n}","{r}× shorter than {n}":"{r}× más corto que {n}","About the same size as {n}":"Más o menos del tamaño de {n}","About the same length as {n}":"Más o menos igual de largo que {n}","On a globe everything is shown at its true size":"En un globo todo se ve a su tamaño real","Drawn about true to size here":"Aquí se dibuja casi a tamaño real","Drawn <em>{r}×</em> too big here":"Aquí se dibuja <em>{r}×</em> demasiado grande","Drawn <em>{r}×</em> too long here":"Aquí se dibuja <em>{r}×</em> demasiado largo","{r}× at home":"{r}× en su lugar real","km long":"km de largo","million":"millones","The map could not load. Please refresh.":"No se pudo cargar el mapa. Recarga la página.","About":"Acerca de","Language":"Idioma","Close":"Cerrar","Search":"Buscar","W":"O","Country":"País","Union of 27 countries":"Unión de 27 países","Continent":"Continente","River":"Río","Lake":"Lago","City · built-up area":"Ciudad · zona urbana","Empire · {y}":"Imperio · {y}","River basin · rainforest":"Cuenca fluvial · selva","Island · rainforest":"Isla · selva","Island":"Isla","Peninsula":"Península","Basin":"Cuenca","Mountains":"Montañas","Plain":"Llanura","Plateau":"Meseta","Desert":"Desierto","Region":"Región","Borders around {y}, from the historical-basemaps project. Historical borders are approximate.":"Fronteras hacia {y}, del proyecto historical-basemaps. Las fronteras históricas son aproximadas.","Countries":"Países","Cities":"Ciudades","Wonders":"Maravillas","Nature":"Naturaleza","Rivers":"Ríos","Lakes":"Lagos","Unions":"Uniones","Empires":"Imperios","Space":"Espacio","Earth":"Tierra","How big is it really?":"¿Qué tamaño tiene de verdad?","Flat maps stretch everything near the poles. Tap a country, or search for a city, river, lake, rainforest or the EU. Then drag it around.":"Los mapas planos estiran todo lo que está cerca de los polos. Toca un país o busca una ciudad, un río, un lago, una selva o la UE. Después arrástralo por el mapa.","History":"Historia","Empires through time":"Imperios a lo largo del tiempo","The borders of great empires at a moment in their history, next to today’s world. Historical borders are approximate.":"Las fronteras de grandes imperios en un momento de su historia, junto al mundo de hoy. Las fronteras históricas son aproximadas.","Space, at true size":"El espacio, a tamaño real","Real features from planets and moons, laid on Earth at their real size.":"Lugares reales de planetas y lunas, puestos sobre la Tierra a su tamaño real.","Classics":"Clásicos","Surprising":"Sorprendentes","Moons & planets":"Lunas y planetas","Ancient world":"Mundo antiguo","Middle Ages":"Edad Media","Africa & the Americas":"África y América","Modern empires":"Imperios modernos","Mars":"Marte","Jupiter & beyond":"Júpiter y más allá","Moon & Mercury":"Luna y Mercurio","This is the Earth as it really is":"Esta es la Tierra tal como es","On a globe nothing is stretched: every country, city and lake is shown at its true size. Drag to spin it.":"En un globo nada está estirado: cada país, ciudad y lago se ve a su tamaño real. Arrastra para girarlo.","Why flat maps lie":"Por qué mienten los mapas planos","A globe can’t be flattened without stretching. The usual world map keeps the equator true and stretches everything more and more toward the poles. That’s why Greenland looks as big as Africa.":"Un globo no se puede aplanar sin estirarlo. El mapa del mundo habitual mantiene fiel el ecuador y estira todo cada vez más hacia los polos. Por eso Groenlandia parece tan grande como África.","Choose your own centre":"Elige tu propio centro","The dashed line through the middle is where your flat map will be true to size. Spin the globe to put any place on it, for example Greenland or Antarctica.":"La línea discontinua del centro es donde tu mapa plano tendrá el tamaño real. Gira el globo para poner cualquier lugar sobre ella, por ejemplo Groenlandia o la Antártida.","Now flatten it":"Ahora aplánalo","Press “{b}”. You get a new flat map stretched away from your line instead of from the equator. Then drag countries around to see the difference.":"Pulsa “{b}”. Obtendrás un nuevo mapa plano que se estira a partir de tu línea en lugar del ecuador. Después arrastra países para ver la diferencia.","About this map":"Acerca de este mapa","Every flat world map has to stretch the round Earth. The usual one, the Mercator map, keeps shapes right but makes everything grow toward the poles. That is why Greenland looks as big as Africa, although Africa is about 14 times bigger.":"Todo mapa del mundo plano tiene que estirar la Tierra, que es redonda. El habitual, el mapa de Mercator, conserva bien las formas pero hace que todo crezca hacia los polos. Por eso Groenlandia parece tan grande como África, aunque África es unas 14 veces más grande.","Here you can drag countries, cities, rivers, empires and even places from space across the map and see how big they really are.":"Aquí puedes arrastrar países, ciudades, ríos, imperios e incluso lugares del espacio por el mapa y ver lo grandes que son de verdad.","Made by {name} in Kampala, Uganda.":"Hecho por {name} en Kampala, Uganda.","Also by me: {link}, a secret message hidden in a word search.":"También mío: {link}, un mensaje secreto escondido en una sopa de letras.","Sources":"Fuentes","Map data: Natural Earth. Historical borders: {hb} by André Ourednik (GPL-3.0). Sizes of space features: NASA.":"Datos del mapa: Natural Earth. Fronteras históricas: {hb}, de André Ourednik (GPL-3.0). Tamaños de lugares del espacio: NASA.","Greenland vs Africa":"Groenlandia vs. África","Russia on the equator":"Rusia en el ecuador","Canada at the equator":"Canadá en el ecuador","Alaska over the USA":"Alaska sobre EE. UU.","Africa vs USA, China & India":"África vs. EE. UU., China e India","Indonesia over Europe":"Indonesia sobre Europa","Australia over Europe":"Australia sobre Europa","Brazil over Europe":"Brasil sobre Europa","Mexico over Europe":"México sobre Europa","DR Congo over Western Europe":"RD del Congo sobre Europa occidental","Kazakhstan over Western Europe":"Kazajistán sobre Europa occidental","Chile laid across Europe":"Chile tendido sobre Europa","Japan over Europe":"Japón sobre Europa","EU vs USA":"UE vs. EE. UU.","Amazon rainforest over Europe":"La Amazonia sobre Europa","Sahara over the USA":"El Sahara sobre EE. UU.","Himalayas across Europe":"El Himalaya sobre Europa","The Nile across the USA":"El Nilo a través de EE. UU.","Amazon river across Australia":"El Amazonas a través de Australia","Mississippi vs Danube":"Misisipi vs. Danubio","Lake Victoria over Ireland":"El lago Victoria sobre Irlanda","Tokyo vs London":"Tokio vs. Londres","Mexico City vs Paris":"Ciudad de México vs. París","Beijing vs New York":"Pekín vs. Nueva York","Los Angeles vs Vienna":"Los Ángeles vs. Viena","The Great Wall across the USA":"La Gran Muralla a través de EE. UU.","Trans-Siberian Railway across the USA":"El Transiberiano a través de EE. UU.","Route 66 across Europe":"La Ruta 66 a través de Europa","Great Barrier Reef over Italy":"La Gran Barrera de Coral sobre Italia","Grand Canyon across England":"El Gran Cañón sobre Inglaterra","Antarctica at the equator":"La Antártida en el ecuador","Ganymede vs Mercury":"Ganímedes vs. Mercurio","Titan over Russia":"Titán sobre Rusia","Enceladus over Great Britain":"Encélado sobre Gran Bretaña","Gale Crater over London":"El cráter Gale sobre Londres","Roman Empire over the USA":"El Imperio romano sobre EE. UU.","Alexander’s empire over Europe":"El imperio de Alejandro sobre Europa","Persian Empire vs the EU":"El Imperio persa vs. la UE","Han China vs Roman Empire":"La China Han vs. el Imperio romano","Ancient Egypt over Germany":"El antiguo Egipto sobre Alemania","Mongol Empire vs Africa":"El Imperio mongol vs. África","Mongol Empire vs Roman Empire":"El Imperio mongol vs. el Imperio romano","Byzantine Empire then, Turkey now":"El Imperio bizantino entonces, Turquía hoy","Holy Roman Empire vs Germany":"El Sacro Imperio vs. Alemania","Inca Empire across Europe":"El Imperio inca a través de Europa","Aztec Empire over Austria":"El Imperio azteca sobre Austria","Mali Empire over Western Europe":"El Imperio de Malí sobre Europa occidental","Kingdom of Buganda vs Uganda":"El Reino de Buganda vs. Uganda","Austria-Hungary vs Austria today":"Austria-Hungría vs. la Austria de hoy","Ottoman Empire over the USA":"El Imperio otomano sobre EE. UU.","Russian Empire at the equator":"El Imperio ruso en el ecuador","Soviet Union vs Russia today":"La Unión Soviética vs. la Rusia de hoy","Olympus Mons over France":"El Monte Olimpo sobre Francia","Valles Marineris across the USA":"Valles Marineris a través de EE. UU.","Hellas Basin over Europe":"La cuenca Hellas sobre Europa","Mars over Russia":"Marte sobre Rusia","Phobos over Paris":"Fobos sobre París","Great Red Spot vs Earth":"La Gran Mancha Roja vs. la Tierra","Europa over the USA":"Europa (luna) sobre EE. UU.","Pluto over Europe":"Plutón sobre Europa","Pluto’s heart over Western Europe":"El corazón de Plutón sobre Europa occidental","Ceres over Spain":"Ceres sobre España","Loki Patera over Austria":"Loki Patera sobre Austria","The Moon over Australia":"La Luna sobre Australia","Tycho crater over London":"El cráter Tycho sobre Londres","Caloris Basin over India":"La cuenca Caloris sobre la India","Mars · tallest volcano in the solar system":"Marte · el volcán más alto del sistema solar","Jupiter · giant storm":"Júpiter · tormenta gigante","Mars · canyon system":"Marte · sistema de cañones","Mars · impact crater":"Marte · cráter de impacto","Earth’s moon · its face as we see it":"La luna de la Tierra · la cara que vemos","Planet · its face as seen from space":"Planeta · su cara vista desde el espacio","Dwarf planet":"Planeta enano","Pluto · the left half of its “heart”":"Plutón · la mitad izquierda de su “corazón”","Jupiter’s icy moon":"La luna helada de Júpiter","Dwarf planet in the asteroid belt":"Planeta enano del cinturón de asteroides","Mercury · impact crater":"Mercurio · cráter de impacto","Io · lava lake":"Ío · lago de lava","Moon · crater":"Luna · cráter","Mars’ moon":"Luna de Marte","Jupiter’s largest moon":"La mayor luna de Júpiter","Saturn’s largest moon":"La mayor luna de Saturno","Jupiter’s volcanic moon":"La luna volcánica de Júpiter","Saturn’s icy moon":"La luna helada de Saturno","Asteroid":"Asteroide","Moon · lava plain":"Luna · llanura de lava","Mars · crater":"Marte · cráter","About 600 km across and nearly 22 km high: about 2.5× as tall as Everest.":"Unos 600 km de ancho y casi 22 km de alto: unas 2,5 veces la altura del Everest.","About 16,000 km across, wider than the whole Earth (12,742 km). It has been shrinking for over a century.":"Unos 16.000 km de ancho, más que toda la Tierra (12.742 km). Lleva más de un siglo encogiéndose.","More than 4,000 km long and up to 7 km deep.":"Más de 4000 km de largo y hasta 7 km de profundidad.","About 2,300 km across, one of the largest craters in the solar system.":"Unos 2300 km de ancho, uno de los mayores cráteres del sistema solar.","3,474 km in diameter.":"3474 km de diámetro.","6,779 km in diameter, about half as wide as Earth.":"6779 km de diámetro, más o menos la mitad que la Tierra.","2,377 km in diameter, smaller than our Moon.":"2377 km de diámetro, más pequeño que nuestra Luna.","An icy plain about 1,050 × 800 km.":"Una llanura helada de unos 1050 × 800 km.","3,122 km across, a little smaller than our Moon.":"3122 km de ancho, algo más pequeña que nuestra Luna.","About 940 km across.":"Unos 940 km de ancho.","About 1,550 km across.":"Unos 1550 km de ancho.","A lava lake about 200 km across on Jupiter’s volcanic moon Io.":"Un lago de lava de unos 200 km de ancho en Ío, la luna volcánica de Júpiter.","A bright crater about 85 km across.":"Un cráter brillante de unos 85 km de ancho.","A tiny moon only about 22 km across.":"Una luna diminuta de solo unos 22 km de ancho.","4,879 km in diameter, the smallest planet.":"4879 km de diámetro, el planeta más pequeño.","5,268 km across, the largest moon in the solar system and wider than Mercury.":"5268 km de ancho, la mayor luna del sistema solar y más ancha que Mercurio.","5,150 km across, with a thick atmosphere and lakes of methane.":"5150 km de ancho, con una atmósfera densa y lagos de metano.","3,643 km across, the most volcanic place in the solar system.":"3643 km de ancho, el lugar más volcánico del sistema solar.","About 504 km across, with water jets shooting out of its south pole.":"Unos 504 km de ancho, con chorros de agua que salen de su polo sur.","About 525 km across, one of the largest asteroids.":"Unos 525 km de ancho, uno de los mayores asteroides.","A dark lava plain about 1,145 km across, easy to see with the naked eye.":"Una llanura oscura de lava de unos 1145 km de ancho, fácil de ver a simple vista.","About 154 km across, where NASA’s Curiosity rover landed in 2012.":"Unos 154 km de ancho; allí aterrizó el rover Curiosity de la NASA en 2012.","Wonder · Ming-era wall, route simplified":"Maravilla · muralla de la época Ming, trazado simplificado","Railway · Moscow to Vladivostok":"Ferrocarril · de Moscú a Vladivostok","Road · Chicago to Santa Monica":"Carretera · de Chicago a Santa Mónica","Wonder · canyon":"Maravilla · cañón","Canal · Mediterranean to Red Sea":"Canal · del Mediterráneo al mar Rojo","Canal · Atlantic to Pacific":"Canal · del Atlántico al Pacífico","Wonder · coral reef, outline approximate":"Maravilla · arrecife de coral, contorno aproximado","The Ming-era wall is about 8,850 km long including trenches and natural barriers; all walls from every dynasty add up to about 21,000 km. The line shows a simplified route.":"La muralla de la época Ming mide unos 8850 km, contando zanjas y barreras naturales; todas las murallas de todas las dinastías suman unos 21.000 km. La línea muestra un trazado simplificado.","9,289 km, the longest railway line in the world.":"9289 km, la línea de ferrocarril más larga del mundo.","About 3,940 km (2,448 miles) across eight US states.":"Unos 3940 km (2448 millas) a través de ocho estados de EE. UU.","About 446 km long and up to 1.8 km deep.":"Unos 446 km de largo y hasta 1,8 km de profundidad.","About 193 km long.":"Unos 193 km de largo.","About 82 km long.":"Unos 82 km de largo.","The marine park covers about 344,400 km² along 2,300 km of coast. The outline is approximate.":"El parque marino cubre unos 344.400 km² a lo largo de 2300 km de costa. El contorno es aproximado."},"de":{"Search a country, city, river, Mars…":"Land, Stadt, Fluss, Mars suchen…","Search a place, Mars…":"Ort, Mars suchen…","Loading the world…":"Die Welt wird geladen…","Turn into a globe":"In einen Globus verwandeln","Back to normal":"Zurück zur Normalkarte","Normal map":"Normale Karte","Flatten from here":"Von hier aus flach machen","Flatten here":"Hier flach machen","Back to the flat map":"Zurück zur flachen Karte","Back":"Zurück","Skip":"Überspringen","Next":"Weiter","Got it":"Verstanden","Step {i} of {n}":"Schritt {i} von {n}","Your new map":"Deine neue Karte","True to size along your line":"Maßstabsgetreu entlang deiner Linie","Places near the dashed line are now shown at their real size. Far from it, they get stretched, just like Greenland on the normal map. Drag a country away from the line to watch it grow.":"Orte nahe der gestrichelten Linie werden jetzt in ihrer echten Größe gezeigt. Weiter weg werden sie gestreckt, genau wie Grönland auf der normalen Karte. Zieh ein Land von der Linie weg und sieh zu, wie es wächst.","Filter…":"Filtern…","Nothing found.":"Nichts gefunden.","Browse everything ▾":"Alles durchsuchen ▾","Browse all space objects ▾":"Alle Himmelskörper ▾","Browse all empires ▾":"Alle Reiche ▾","Clear all":"Alle entfernen","Equator":"Äquator","Centre line: no distortion":"Mittellinie: keine Verzerrung","Your new centre line":"Deine neue Mittellinie","Centred on {c}":"Zentriert auf {c}","Send home":"Zurückschicken","✕ Remove":"✕ Entfernen","Click to keep this open":"Klicken, um es offen zu halten","Tap a shape for details. Double-tap it to remove it.":"Tippe auf eine Form für Details. Doppelt tippen entfernt sie.","Point at a shape for details. Double-click or right-click it to remove it.":"Zeig mit der Maus auf eine Form für Details. Doppelklick oder Rechtsklick entfernt sie.","{r}× the size of {n}":"{r}× so groß wie {n}","{r}× as long as {n}":"{r}× so lang wie {n}","{r}× smaller than {n}":"{r}× kleiner als {n}","{r}× shorter than {n}":"{r}× kürzer als {n}","About the same size as {n}":"Etwa so groß wie {n}","About the same length as {n}":"Etwa so lang wie {n}","On a globe everything is shown at its true size":"Auf einem Globus wird alles in seiner echten Größe gezeigt","Drawn about true to size here":"Hier fast maßstabsgetreu gezeichnet","Drawn <em>{r}×</em> too big here":"Hier <em>{r}×</em> zu groß gezeichnet","Drawn <em>{r}×</em> too long here":"Hier <em>{r}×</em> zu lang gezeichnet","{r}× at home":"{r}× am echten Ort","km long":"km lang","million":"Millionen","The map could not load. Please refresh.":"Die Karte konnte nicht geladen werden. Bitte neu laden.","About":"Info","Language":"Sprache","Close":"Schließen","Search":"Suchen","E":"O","Country":"Land","Union of 27 countries":"Union aus 27 Ländern","Continent":"Kontinent","River":"Fluss","Lake":"See","City · built-up area":"Stadt · bebaute Fläche","Empire · {y}":"Reich · {y}","River basin · rainforest":"Flussbecken · Regenwald","Island · rainforest":"Insel · Regenwald","Island":"Insel","Peninsula":"Halbinsel","Basin":"Becken","Mountains":"Gebirge","Plain":"Ebene","Plateau":"Hochebene","Desert":"Wüste","Borders around {y}, from the historical-basemaps project. Historical borders are approximate.":"Grenzen um {y}, aus dem Projekt historical-basemaps. Historische Grenzen sind ungefähr.","Countries":"Länder","Cities":"Städte","Wonders":"Wunder","Nature":"Natur","Rivers":"Flüsse","Lakes":"Seen","Unions":"Bündnisse","Empires":"Reiche","Space":"Weltraum","Earth":"Erde","How big is it really?":"Wie groß ist es wirklich?","Flat maps stretch everything near the poles. Tap a country, or search for a city, river, lake, rainforest or the EU. Then drag it around.":"Flache Karten strecken alles in Polnähe. Tippe auf ein Land oder suche eine Stadt, einen Fluss, einen See, einen Regenwald oder die EU. Dann zieh es über die Karte.","History":"Geschichte","Empires through time":"Reiche im Lauf der Zeit","The borders of great empires at a moment in their history, next to today’s world. Historical borders are approximate.":"Die Grenzen großer Reiche zu einem Zeitpunkt ihrer Geschichte, neben der heutigen Welt. Historische Grenzen sind ungefähr.","Space, at true size":"Der Weltraum in echter Größe","Real features from planets and moons, laid on Earth at their real size.":"Echte Orte auf Planeten und Monden, in ihrer echten Größe auf die Erde gelegt.","Classics":"Klassiker","Surprising":"Überraschend","Moons & planets":"Monde & Planeten","Ancient world":"Antike","Middle Ages":"Mittelalter","Africa & the Americas":"Afrika & Amerika","Modern empires":"Neuzeitliche Reiche","Jupiter & beyond":"Jupiter & weiter","Moon & Mercury":"Mond & Merkur","This is the Earth as it really is":"So sieht die Erde wirklich aus","On a globe nothing is stretched: every country, city and lake is shown at its true size. Drag to spin it.":"Auf einem Globus ist nichts gestreckt: Jedes Land, jede Stadt und jeder See ist in echter Größe zu sehen. Zum Drehen ziehen.","Why flat maps lie":"Warum flache Karten lügen","A globe can’t be flattened without stretching. The usual world map keeps the equator true and stretches everything more and more toward the poles. That’s why Greenland looks as big as Africa.":"Ein Globus lässt sich nicht flach machen, ohne ihn zu strecken. Die übliche Weltkarte hält den Äquator maßstabsgetreu und streckt alles zu den Polen hin immer stärker. Darum wirkt Grönland so groß wie Afrika.","Choose your own centre":"Wähl deine eigene Mitte","The dashed line through the middle is where your flat map will be true to size. Spin the globe to put any place on it, for example Greenland or Antarctica.":"Die gestrichelte Linie in der Mitte zeigt, wo deine flache Karte maßstabsgetreu sein wird. Dreh den Globus, um einen beliebigen Ort darauf zu legen, zum Beispiel Grönland oder die Antarktis.","Now flatten it":"Jetzt flach machen","Press “{b}”. You get a new flat map stretched away from your line instead of from the equator. Then drag countries around to see the difference.":"Drück auf „{b}“. Du bekommst eine neue flache Karte, die von deiner Linie aus gestreckt wird statt vom Äquator. Dann zieh Länder herum und sieh dir den Unterschied an.","About this map":"Über diese Karte","Every flat world map has to stretch the round Earth. The usual one, the Mercator map, keeps shapes right but makes everything grow toward the poles. That is why Greenland looks as big as Africa, although Africa is about 14 times bigger.":"Jede flache Weltkarte muss die runde Erde strecken. Die übliche, die Mercator-Karte, behält die Formen bei, lässt aber alles zu den Polen hin wachsen. Darum wirkt Grönland so groß wie Afrika, obwohl Afrika etwa 14-mal größer ist.","Here you can drag countries, cities, rivers, empires and even places from space across the map and see how big they really are.":"Hier kannst du Länder, Städte, Flüsse, Reiche und sogar Orte aus dem Weltall über die Karte ziehen und sehen, wie groß sie wirklich sind.","Made by {name} in Kampala, Uganda.":"Gemacht von {name} in Kampala, Uganda.","Also by me: {link}, a secret message hidden in a word search.":"Auch von mir: {link}, eine geheime Nachricht, versteckt in einem Buchstabenrätsel.","Sources":"Quellen","Map data: Natural Earth. Historical borders: {hb} by André Ourednik (GPL-3.0). Sizes of space features: NASA.":"Kartendaten: Natural Earth. Historische Grenzen: {hb} von André Ourednik (GPL-3.0). Größen im Weltall: NASA.","Greenland vs Africa":"Grönland vs. Afrika","Russia on the equator":"Russland am Äquator","Canada at the equator":"Kanada am Äquator","Alaska over the USA":"Alaska über den USA","Africa vs USA, China & India":"Afrika vs. USA, China & Indien","Indonesia over Europe":"Indonesien über Europa","Australia over Europe":"Australien über Europa","Brazil over Europe":"Brasilien über Europa","Mexico over Europe":"Mexiko über Europa","DR Congo over Western Europe":"DR Kongo über Westeuropa","Kazakhstan over Western Europe":"Kasachstan über Westeuropa","Chile laid across Europe":"Chile quer über Europa","Japan over Europe":"Japan über Europa","EU vs USA":"EU vs. USA","Amazon rainforest over Europe":"Amazonas-Regenwald über Europa","Sahara over the USA":"Sahara über den USA","Himalayas across Europe":"Himalaya quer über Europa","The Nile across the USA":"Der Nil quer durch die USA","Amazon river across Australia":"Der Amazonas quer durch Australien","Mississippi vs Danube":"Mississippi vs. Donau","Lake Victoria over Ireland":"Victoriasee über Irland","Tokyo vs London":"Tokio vs. London","Mexico City vs Paris":"Mexiko-Stadt vs. Paris","Beijing vs New York":"Peking vs. New York","Los Angeles vs Vienna":"Los Angeles vs. Wien","The Great Wall across the USA":"Die Chinesische Mauer quer durch die USA","Trans-Siberian Railway across the USA":"Transsibirische Eisenbahn quer durch die USA","Route 66 across Europe":"Route 66 quer durch Europa","Great Barrier Reef over Italy":"Great Barrier Reef über Italien","Grand Canyon across England":"Grand Canyon quer durch England","Antarctica at the equator":"Antarktika am Äquator","Ganymede vs Mercury":"Ganymed vs. Merkur","Titan over Russia":"Titan über Russland","Enceladus over Great Britain":"Enceladus über Großbritannien","Gale Crater over London":"Gale-Krater über London","Roman Empire over the USA":"Römisches Reich über den USA","Alexander’s empire over Europe":"Alexanders Reich über Europa","Persian Empire vs the EU":"Perserreich vs. EU","Han China vs Roman Empire":"Han-China vs. Römisches Reich","Ancient Egypt over Germany":"Altes Ägypten über Deutschland","Mongol Empire vs Africa":"Mongolisches Reich vs. Afrika","Mongol Empire vs Roman Empire":"Mongolisches Reich vs. Römisches Reich","Byzantine Empire then, Turkey now":"Byzantinisches Reich damals, Türkei heute","Holy Roman Empire vs Germany":"Heiliges Römisches Reich vs. Deutschland","Inca Empire across Europe":"Inkareich quer über Europa","Aztec Empire over Austria":"Aztekenreich über Österreich","Mali Empire over Western Europe":"Mali-Reich über Westeuropa","Kingdom of Buganda vs Uganda":"Königreich Buganda vs. Uganda","Austria-Hungary vs Austria today":"Österreich-Ungarn vs. Österreich heute","Ottoman Empire over the USA":"Osmanisches Reich über den USA","Russian Empire at the equator":"Russisches Kaiserreich am Äquator","Soviet Union vs Russia today":"Sowjetunion vs. Russland heute","Olympus Mons over France":"Olympus Mons über Frankreich","Valles Marineris across the USA":"Valles Marineris quer durch die USA","Hellas Basin over Europe":"Hellas-Becken über Europa","Mars over Russia":"Mars über Russland","Phobos over Paris":"Phobos über Paris","Great Red Spot vs Earth":"Großer Roter Fleck vs. Erde","Europa over the USA":"Europa (Mond) über den USA","Pluto over Europe":"Pluto über Europa","Pluto’s heart over Western Europe":"Plutos Herz über Westeuropa","Ceres over Spain":"Ceres über Spanien","Loki Patera over Austria":"Loki Patera über Österreich","The Moon over Australia":"Der Mond über Australien","Tycho crater over London":"Tycho-Krater über London","Caloris Basin over India":"Caloris-Becken über Indien","Mars · tallest volcano in the solar system":"Mars · höchster Vulkan im Sonnensystem","Jupiter · giant storm":"Jupiter · Riesensturm","Mars · canyon system":"Mars · Canyonsystem","Mars · impact crater":"Mars · Einschlagkrater","Earth’s moon · its face as we see it":"Der Erdmond · die Seite, die wir sehen","Planet · its face as seen from space":"Planet · vom All aus gesehen","Dwarf planet":"Zwergplanet","Pluto · the left half of its “heart”":"Pluto · die linke Hälfte seines „Herzens“","Jupiter’s icy moon":"Jupiters Eismond","Dwarf planet in the asteroid belt":"Zwergplanet im Asteroidengürtel","Mercury · impact crater":"Merkur · Einschlagkrater","Io · lava lake":"Io · Lavasee","Moon · crater":"Mond · Krater","Mars’ moon":"Marsmond","Jupiter’s largest moon":"Jupiters größter Mond","Saturn’s largest moon":"Saturns größter Mond","Jupiter’s volcanic moon":"Jupiters Vulkanmond","Saturn’s icy moon":"Saturns Eismond","Moon · lava plain":"Mond · Lavaebene","Mars · crater":"Mars · Krater","About 600 km across and nearly 22 km high: about 2.5× as tall as Everest.":"Etwa 600 km breit und fast 22 km hoch: etwa 2,5-mal so hoch wie der Everest.","About 16,000 km across, wider than the whole Earth (12,742 km). It has been shrinking for over a century.":"Etwa 16.000 km breit, breiter als die ganze Erde (12.742 km). Er schrumpft seit über einem Jahrhundert.","More than 4,000 km long and up to 7 km deep.":"Über 4.000 km lang und bis zu 7 km tief.","About 2,300 km across, one of the largest craters in the solar system.":"Etwa 2.300 km breit, einer der größten Krater im Sonnensystem.","3,474 km in diameter.":"3.474 km Durchmesser.","6,779 km in diameter, about half as wide as Earth.":"6.779 km Durchmesser, etwa halb so breit wie die Erde.","2,377 km in diameter, smaller than our Moon.":"2.377 km Durchmesser, kleiner als unser Mond.","An icy plain about 1,050 × 800 km.":"Eine Eisebene von etwa 1.050 × 800 km.","3,122 km across, a little smaller than our Moon.":"3.122 km breit, etwas kleiner als unser Mond.","About 940 km across.":"Etwa 940 km breit.","About 1,550 km across.":"Etwa 1.550 km breit.","A lava lake about 200 km across on Jupiter’s volcanic moon Io.":"Ein Lavasee von etwa 200 km Breite auf Io, Jupiters Vulkanmond.","A bright crater about 85 km across.":"Ein heller Krater von etwa 85 km Breite.","A tiny moon only about 22 km across.":"Ein winziger Mond, nur etwa 22 km breit.","4,879 km in diameter, the smallest planet.":"4.879 km Durchmesser, der kleinste Planet.","5,268 km across, the largest moon in the solar system and wider than Mercury.":"5.268 km breit, der größte Mond im Sonnensystem und breiter als Merkur.","5,150 km across, with a thick atmosphere and lakes of methane.":"5.150 km breit, mit dichter Atmosphäre und Seen aus Methan.","3,643 km across, the most volcanic place in the solar system.":"3.643 km breit, der vulkanisch aktivste Ort im Sonnensystem.","About 504 km across, with water jets shooting out of its south pole.":"Etwa 504 km breit, mit Wasserfontänen am Südpol.","About 525 km across, one of the largest asteroids.":"Etwa 525 km breit, einer der größten Asteroiden.","A dark lava plain about 1,145 km across, easy to see with the naked eye.":"Eine dunkle Lavaebene von etwa 1.145 km Breite, mit bloßem Auge gut zu sehen.","About 154 km across, where NASA’s Curiosity rover landed in 2012.":"Etwa 154 km breit. Hier landete 2012 der NASA-Rover Curiosity.","Wonder · Ming-era wall, route simplified":"Wunder · Mauer der Ming-Zeit, vereinfachter Verlauf","Railway · Moscow to Vladivostok":"Eisenbahn · Moskau bis Wladiwostok","Road · Chicago to Santa Monica":"Straße · Chicago bis Santa Monica","Wonder · canyon":"Wunder · Canyon","Canal · Mediterranean to Red Sea":"Kanal · Mittelmeer bis Rotes Meer","Canal · Atlantic to Pacific":"Kanal · Atlantik bis Pazifik","Wonder · coral reef, outline approximate":"Wunder · Korallenriff, ungefährer Umriss","The Ming-era wall is about 8,850 km long including trenches and natural barriers; all walls from every dynasty add up to about 21,000 km. The line shows a simplified route.":"Die Mauer der Ming-Zeit ist samt Gräben und natürlichen Barrieren etwa 8.850 km lang; alle Mauern aller Dynastien zusammen kommen auf etwa 21.000 km. Die Linie zeigt einen vereinfachten Verlauf.","9,289 km, the longest railway line in the world.":"9.289 km, die längste Bahnstrecke der Welt.","About 3,940 km (2,448 miles) across eight US states.":"Etwa 3.940 km (2.448 Meilen) durch acht US-Bundesstaaten.","About 446 km long and up to 1.8 km deep.":"Etwa 446 km lang und bis zu 1,8 km tief.","About 193 km long.":"Etwa 193 km lang.","About 82 km long.":"Etwa 82 km lang.","The marine park covers about 344,400 km² along 2,300 km of coast. The outline is approximate.":"Der Meerespark umfasst etwa 344.400 km² entlang von 2.300 km Küste. Der Umriss ist ungefähr."},"fr":{"Search a country, city, river, Mars…":"Cherchez un pays, une ville, un fleuve, Mars…","Search a place, Mars…":"Cherchez un lieu, Mars…","Loading the world…":"Chargement du monde…","Turn into a globe":"Transformer en globe","Back to normal":"Revenir à la normale","Normal map":"Carte normale","Flatten from here":"Aplatir depuis ici","Flatten here":"Aplatir ici","Back to the flat map":"Revenir à la carte plate","Back":"Retour","Skip":"Passer","Next":"Suivant","Got it":"Compris","Step {i} of {n}":"Étape {i} sur {n}","Your new map":"Votre nouvelle carte","True to size along your line":"À la bonne taille le long de votre ligne","Places near the dashed line are now shown at their real size. Far from it, they get stretched, just like Greenland on the normal map. Drag a country away from the line to watch it grow.":"Les lieux proches de la ligne pointillée sont maintenant affichés à leur taille réelle. Loin d’elle, ils sont étirés, comme le Groenland sur la carte habituelle. Faites glisser un pays loin de la ligne pour le voir grandir.","Filter…":"Filtrer…","Nothing found.":"Aucun résultat.","Browse everything ▾":"Tout parcourir ▾","Browse all space objects ▾":"Tous les objets spatiaux ▾","Browse all empires ▾":"Tous les empires ▾","Clear all":"Tout effacer","Equator":"Équateur","Centre line: no distortion":"Ligne centrale : aucune distorsion","Your new centre line":"Votre nouvelle ligne centrale","Centred on {c}":"Centré sur {c}","Send home":"Remettre à sa place","✕ Remove":"✕ Retirer","Click to keep this open":"Cliquez pour le garder ouvert","Tap a shape for details. Double-tap it to remove it.":"Touchez une forme pour les détails. Touchez-la deux fois pour la retirer.","Point at a shape for details. Double-click or right-click it to remove it.":"Survolez une forme pour les détails. Double-clic ou clic droit pour la retirer.","{r}× the size of {n}":"{r}× la taille de {n}","{r}× as long as {n}":"{r}× la longueur de {n}","{r}× smaller than {n}":"{r}× plus petit que {n}","{r}× shorter than {n}":"{r}× plus court que {n}","About the same size as {n}":"À peu près la taille de {n}","About the same length as {n}":"À peu près la longueur de {n}","On a globe everything is shown at its true size":"Sur un globe, tout est affiché à sa taille réelle","Drawn about true to size here":"Dessiné presque à la bonne taille ici","Drawn <em>{r}×</em> too big here":"Dessiné <em>{r}×</em> trop grand ici","Drawn <em>{r}×</em> too long here":"Dessiné <em>{r}×</em> trop long ici","{r}× at home":"{r}× à sa vraie place","km long":"km de long","million":"millions","The map could not load. Please refresh.":"La carte n’a pas pu se charger. Rechargez la page.","About":"À propos","Language":"Langue","Close":"Fermer","Search":"Rechercher","W":"O","Country":"Pays","Union of 27 countries":"Union de 27 pays","River":"Fleuve","Lake":"Lac","City · built-up area":"Ville · zone urbaine","River basin · rainforest":"Bassin fluvial · forêt tropicale","Island · rainforest":"Île · forêt tropicale","Island":"Île","Peninsula":"Péninsule","Basin":"Bassin","Mountains":"Montagnes","Plain":"Plaine","Desert":"Désert","Tundra":"Toundra","Region":"Région","Borders around {y}, from the historical-basemaps project. Historical borders are approximate.":"Frontières vers {y}, issues du projet historical-basemaps. Les frontières historiques sont approximatives.","Countries":"Pays","Cities":"Villes","Wonders":"Merveilles","Rivers":"Fleuves","Lakes":"Lacs","Space":"Espace","Earth":"Terre","How big is it really?":"Quelle taille fait-il vraiment ?","Flat maps stretch everything near the poles. Tap a country, or search for a city, river, lake, rainforest or the EU. Then drag it around.":"Les cartes plates étirent tout près des pôles. Touchez un pays, ou cherchez une ville, un fleuve, un lac, une forêt tropicale ou l’UE. Puis faites-le glisser.","History":"Histoire","Empires through time":"Les empires à travers le temps","The borders of great empires at a moment in their history, next to today’s world. Historical borders are approximate.":"Les frontières de grands empires à un moment de leur histoire, à côté du monde actuel. Les frontières historiques sont approximatives.","Space, at true size":"L’espace, à taille réelle","Real features from planets and moons, laid on Earth at their real size.":"De vrais lieux de planètes et de lunes, posés sur la Terre à leur taille réelle.","Classics":"Classiques","Surprising":"Surprenant","Moons & planets":"Lunes et planètes","Ancient world":"Monde antique","Middle Ages":"Moyen Âge","Africa & the Americas":"Afrique et Amériques","Modern empires":"Empires modernes","Jupiter & beyond":"Jupiter et au-delà","Moon & Mercury":"Lune et Mercure","This is the Earth as it really is":"Voici la Terre telle qu’elle est","On a globe nothing is stretched: every country, city and lake is shown at its true size. Drag to spin it.":"Sur un globe, rien n’est étiré : chaque pays, chaque ville et chaque lac est montré à sa taille réelle. Faites-le tourner en le glissant.","Why flat maps lie":"Pourquoi les cartes plates mentent","A globe can’t be flattened without stretching. The usual world map keeps the equator true and stretches everything more and more toward the poles. That’s why Greenland looks as big as Africa.":"On ne peut pas aplatir un globe sans l’étirer. La carte du monde habituelle garde l’équateur juste et étire tout de plus en plus vers les pôles. C’est pour cela que le Groenland semble aussi grand que l’Afrique.","Choose your own centre":"Choisissez votre propre centre","The dashed line through the middle is where your flat map will be true to size. Spin the globe to put any place on it, for example Greenland or Antarctica.":"La ligne pointillée au milieu indique où votre carte plate sera à la bonne taille. Tournez le globe pour y placer n’importe quel lieu, par exemple le Groenland ou l’Antarctique.","Now flatten it":"Maintenant, aplatissez-le","Press “{b}”. You get a new flat map stretched away from your line instead of from the equator. Then drag countries around to see the difference.":"Appuyez sur « {b} ». Vous obtenez une nouvelle carte plate, étirée à partir de votre ligne au lieu de l’équateur. Faites ensuite glisser des pays pour voir la différence.","About this map":"À propos de cette carte","Every flat world map has to stretch the round Earth. The usual one, the Mercator map, keeps shapes right but makes everything grow toward the poles. That is why Greenland looks as big as Africa, although Africa is about 14 times bigger.":"Toute carte du monde plate doit étirer la Terre, qui est ronde. La plus courante, la carte de Mercator, garde les formes justes mais fait grandir tout ce qui s’approche des pôles. C’est pourquoi le Groenland semble aussi grand que l’Afrique, alors que l’Afrique est environ 14 fois plus grande.","Here you can drag countries, cities, rivers, empires and even places from space across the map and see how big they really are.":"Ici, vous pouvez faire glisser des pays, des villes, des fleuves, des empires et même des lieux de l’espace sur la carte, et voir leur vraie taille.","Made by {name} in Kampala, Uganda.":"Créé par {name} à Kampala, en Ouganda.","Also by me: {link}, a secret message hidden in a word search.":"Du même auteur : {link}, un message secret caché dans des mots mêlés.","Map data: Natural Earth. Historical borders: {hb} by André Ourednik (GPL-3.0). Sizes of space features: NASA.":"Données cartographiques : Natural Earth. Frontières historiques : {hb} par André Ourednik (GPL-3.0). Tailles des lieux de l’espace : NASA.","Greenland vs Africa":"Groenland contre Afrique","Russia on the equator":"La Russie sur l’équateur","Canada at the equator":"Le Canada sur l’équateur","Alaska over the USA":"L’Alaska sur les États-Unis","Africa vs USA, China & India":"L’Afrique contre États-Unis, Chine et Inde","Indonesia over Europe":"L’Indonésie sur l’Europe","Australia over Europe":"L’Australie sur l’Europe","Brazil over Europe":"Le Brésil sur l’Europe","Mexico over Europe":"Le Mexique sur l’Europe","DR Congo over Western Europe":"La RD Congo sur l’Europe de l’Ouest","Kazakhstan over Western Europe":"Le Kazakhstan sur l’Europe de l’Ouest","Chile laid across Europe":"Le Chili couché sur l’Europe","Japan over Europe":"Le Japon sur l’Europe","EU vs USA":"UE contre États-Unis","Amazon rainforest over Europe":"L’Amazonie sur l’Europe","Sahara over the USA":"Le Sahara sur les États-Unis","Himalayas across Europe":"L’Himalaya sur l’Europe","The Nile across the USA":"Le Nil à travers les États-Unis","Amazon river across Australia":"L’Amazone à travers l’Australie","Mississippi vs Danube":"Mississippi contre Danube","Lake Victoria over Ireland":"Le lac Victoria sur l’Irlande","Tokyo vs London":"Tokyo contre Londres","Mexico City vs Paris":"Mexico contre Paris","Beijing vs New York":"Pékin contre New York","Los Angeles vs Vienna":"Los Angeles contre Vienne","The Great Wall across the USA":"La Grande Muraille à travers les États-Unis","Trans-Siberian Railway across the USA":"Le Transsibérien à travers les États-Unis","Route 66 across Europe":"La Route 66 à travers l’Europe","Great Barrier Reef over Italy":"La Grande Barrière de corail sur l’Italie","Grand Canyon across England":"Le Grand Canyon sur l’Angleterre","Antarctica at the equator":"L’Antarctique sur l’équateur","Ganymede vs Mercury":"Ganymède contre Mercure","Titan over Russia":"Titan sur la Russie","Enceladus over Great Britain":"Encelade sur la Grande-Bretagne","Gale Crater over London":"Le cratère Gale sur Londres","Roman Empire over the USA":"L’Empire romain sur les États-Unis","Alexander’s empire over Europe":"L’empire d’Alexandre sur l’Europe","Persian Empire vs the EU":"L’Empire perse contre l’UE","Han China vs Roman Empire":"La Chine des Han contre l’Empire romain","Ancient Egypt over Germany":"L’Égypte antique sur l’Allemagne","Mongol Empire vs Africa":"L’Empire mongol contre l’Afrique","Mongol Empire vs Roman Empire":"L’Empire mongol contre l’Empire romain","Byzantine Empire then, Turkey now":"L’Empire byzantin hier, la Turquie aujourd’hui","Holy Roman Empire vs Germany":"Le Saint-Empire contre l’Allemagne","Inca Empire across Europe":"L’Empire inca à travers l’Europe","Aztec Empire over Austria":"L’Empire aztèque sur l’Autriche","Mali Empire over Western Europe":"L’Empire du Mali sur l’Europe de l’Ouest","Kingdom of Buganda vs Uganda":"Le royaume du Buganda contre l’Ouganda","Austria-Hungary vs Austria today":"L’Autriche-Hongrie contre l’Autriche actuelle","Ottoman Empire over the USA":"L’Empire ottoman sur les États-Unis","Russian Empire at the equator":"L’Empire russe sur l’équateur","Soviet Union vs Russia today":"L’Union soviétique contre la Russie actuelle","Olympus Mons over France":"Olympus Mons sur la France","Valles Marineris across the USA":"Valles Marineris à travers les États-Unis","Hellas Basin over Europe":"Le bassin d’Hellas sur l’Europe","Mars over Russia":"Mars sur la Russie","Phobos over Paris":"Phobos sur Paris","Great Red Spot vs Earth":"La Grande Tache rouge contre la Terre","Europa over the USA":"Europe (lune) sur les États-Unis","Pluto over Europe":"Pluton sur l’Europe","Pluto’s heart over Western Europe":"Le cœur de Pluton sur l’Europe de l’Ouest","Ceres over Spain":"Cérès sur l’Espagne","Loki Patera over Austria":"Loki Patera sur l’Autriche","The Moon over Australia":"La Lune sur l’Australie","Tycho crater over London":"Le cratère Tycho sur Londres","Caloris Basin over India":"Le bassin Caloris sur l’Inde","Mars · tallest volcano in the solar system":"Mars · plus haut volcan du système solaire","Jupiter · giant storm":"Jupiter · tempête géante","Mars · canyon system":"Mars · système de canyons","Mars · impact crater":"Mars · cratère d’impact","Earth’s moon · its face as we see it":"La Lune · la face que nous voyons","Planet · its face as seen from space":"Planète · vue de l’espace","Dwarf planet":"Planète naine","Pluto · the left half of its “heart”":"Pluton · la moitié gauche de son « cœur »","Jupiter’s icy moon":"La lune glacée de Jupiter","Dwarf planet in the asteroid belt":"Planète naine de la ceinture d’astéroïdes","Mercury · impact crater":"Mercure · cratère d’impact","Io · lava lake":"Io · lac de lave","Moon · crater":"Lune · cratère","Mars’ moon":"Lune de Mars","Jupiter’s largest moon":"La plus grande lune de Jupiter","Saturn’s largest moon":"La plus grande lune de Saturne","Jupiter’s volcanic moon":"La lune volcanique de Jupiter","Saturn’s icy moon":"La lune glacée de Saturne","Asteroid":"Astéroïde","Moon · lava plain":"Lune · plaine de lave","Mars · crater":"Mars · cratère","About 600 km across and nearly 22 km high: about 2.5× as tall as Everest.":"Environ 600 km de large et près de 22 km de haut : environ 2,5 fois la hauteur de l’Everest.","About 16,000 km across, wider than the whole Earth (12,742 km). It has been shrinking for over a century.":"Environ 16 000 km de large, plus que la Terre entière (12 742 km). Elle rétrécit depuis plus d’un siècle.","More than 4,000 km long and up to 7 km deep.":"Plus de 4 000 km de long et jusqu’à 7 km de profondeur.","About 2,300 km across, one of the largest craters in the solar system.":"Environ 2 300 km de large, l’un des plus grands cratères du système solaire.","3,474 km in diameter.":"3 474 km de diamètre.","6,779 km in diameter, about half as wide as Earth.":"6 779 km de diamètre, environ la moitié de la Terre.","2,377 km in diameter, smaller than our Moon.":"2 377 km de diamètre, plus petite que notre Lune.","An icy plain about 1,050 × 800 km.":"Une plaine glacée d’environ 1 050 × 800 km.","3,122 km across, a little smaller than our Moon.":"3 122 km de large, un peu plus petite que notre Lune.","About 940 km across.":"Environ 940 km de large.","About 1,550 km across.":"Environ 1 550 km de large.","A lava lake about 200 km across on Jupiter’s volcanic moon Io.":"Un lac de lave d’environ 200 km de large sur Io, la lune volcanique de Jupiter.","A bright crater about 85 km across.":"Un cratère brillant d’environ 85 km de large.","A tiny moon only about 22 km across.":"Une lune minuscule d’environ 22 km de large seulement.","4,879 km in diameter, the smallest planet.":"4 879 km de diamètre, la plus petite planète.","5,268 km across, the largest moon in the solar system and wider than Mercury.":"5 268 km de large, la plus grande lune du système solaire, plus large que Mercure.","5,150 km across, with a thick atmosphere and lakes of methane.":"5 150 km de large, avec une atmosphère épaisse et des lacs de méthane.","3,643 km across, the most volcanic place in the solar system.":"3 643 km de large, l’endroit le plus volcanique du système solaire.","About 504 km across, with water jets shooting out of its south pole.":"Environ 504 km de large, avec des jets d’eau jaillissant de son pôle sud.","About 525 km across, one of the largest asteroids.":"Environ 525 km de large, l’un des plus grands astéroïdes.","A dark lava plain about 1,145 km across, easy to see with the naked eye.":"Une plaine de lave sombre d’environ 1 145 km de large, visible à l’œil nu.","About 154 km across, where NASA’s Curiosity rover landed in 2012.":"Environ 154 km de large ; le rover Curiosity de la NASA s’y est posé en 2012.","Wonder · Ming-era wall, route simplified":"Merveille · muraille de l’époque Ming, tracé simplifié","Railway · Moscow to Vladivostok":"Chemin de fer · de Moscou à Vladivostok","Road · Chicago to Santa Monica":"Route · de Chicago à Santa Monica","Wonder · canyon":"Merveille · canyon","Canal · Mediterranean to Red Sea":"Canal · de la Méditerranée à la mer Rouge","Canal · Atlantic to Pacific":"Canal · de l’Atlantique au Pacifique","Wonder · coral reef, outline approximate":"Merveille · récif corallien, contour approximatif","The Ming-era wall is about 8,850 km long including trenches and natural barriers; all walls from every dynasty add up to about 21,000 km. The line shows a simplified route.":"La muraille de l’époque Ming mesure environ 8 850 km, fossés et barrières naturelles compris ; toutes les murailles de toutes les dynasties totalisent environ 21 000 km. La ligne montre un tracé simplifié.","9,289 km, the longest railway line in the world.":"9 289 km, la plus longue ligne de chemin de fer du monde.","About 3,940 km (2,448 miles) across eight US states.":"Environ 3 940 km (2 448 miles) à travers huit États américains.","About 446 km long and up to 1.8 km deep.":"Environ 446 km de long et jusqu’à 1,8 km de profondeur.","About 193 km long.":"Environ 193 km de long.","About 82 km long.":"Environ 82 km de long.","The marine park covers about 344,400 km² along 2,300 km of coast. The outline is approximate.":"Le parc marin couvre environ 344 400 km² le long de 2 300 km de côte. Le contour est approximatif."},"pt":{"Search a country, city, river, Mars…":"Procure um país, cidade, rio, Marte…","Search a place, Mars…":"Procure um lugar, Marte…","Loading the world…":"Carregando o mundo…","Turn into a globe":"Transformar em globo","Back to normal":"Voltar ao normal","Normal map":"Mapa normal","Flatten from here":"Achatar a partir daqui","Flatten here":"Achatar aqui","Back to the flat map":"Voltar ao mapa plano","Back":"Voltar","Skip":"Pular","Next":"Próximo","Got it":"Entendi","Step {i} of {n}":"Passo {i} de {n}","Your new map":"Seu novo mapa","True to size along your line":"Tamanho real ao longo da sua linha","Places near the dashed line are now shown at their real size. Far from it, they get stretched, just like Greenland on the normal map. Drag a country away from the line to watch it grow.":"Os lugares perto da linha tracejada agora aparecem no tamanho real. Longe dela, eles ficam esticados, como a Groenlândia no mapa normal. Arraste um país para longe da linha e veja-o crescer.","Filter…":"Filtrar…","Nothing found.":"Nada encontrado.","Browse everything ▾":"Ver tudo ▾","Browse all space objects ▾":"Ver todos os objetos espaciais ▾","Browse all empires ▾":"Ver todos os impérios ▾","Clear all":"Limpar tudo","Equator":"Equador","Centre line: no distortion":"Linha central: sem distorção","Your new centre line":"Sua nova linha central","Centred on {c}":"Centrado em {c}","Send home":"Mandar de volta","✕ Remove":"✕ Remover","Click to keep this open":"Clique para manter aberto","Tap a shape for details. Double-tap it to remove it.":"Toque numa forma para ver detalhes. Toque duas vezes para removê-la.","Point at a shape for details. Double-click or right-click it to remove it.":"Passe o mouse sobre uma forma para ver detalhes. Clique duas vezes ou com o botão direito para removê-la.","{r}× the size of {n}":"{r}× o tamanho de {n}","{r}× as long as {n}":"{r}× o comprimento de {n}","{r}× smaller than {n}":"{r}× menor que {n}","{r}× shorter than {n}":"{r}× mais curto que {n}","About the same size as {n}":"Mais ou menos do tamanho de {n}","About the same length as {n}":"Mais ou menos do comprimento de {n}","On a globe everything is shown at its true size":"Num globo, tudo aparece no tamanho real","Drawn about true to size here":"Desenhado quase no tamanho real aqui","Drawn <em>{r}×</em> too big here":"Desenhado <em>{r}×</em> grande demais aqui","Drawn <em>{r}×</em> too long here":"Desenhado <em>{r}×</em> comprido demais aqui","{r}× at home":"{r}× no lugar real","km long":"km de comprimento","million":"milhões","The map could not load. Please refresh.":"Não foi possível carregar o mapa. Recarregue a página.","About":"Sobre","Language":"Idioma","Close":"Fechar","Search":"Buscar","E":"L","W":"O","Country":"País","Union of 27 countries":"União de 27 países","Continent":"Continente","River":"Rio","Lake":"Lago","City · built-up area":"Cidade · área urbana","Empire · {y}":"Império · {y}","River basin · rainforest":"Bacia fluvial · floresta tropical","Island · rainforest":"Ilha · floresta tropical","Island":"Ilha","Peninsula":"Península","Basin":"Bacia","Mountains":"Montanhas","Plain":"Planície","Plateau":"Planalto","Desert":"Deserto","Region":"Região","Borders around {y}, from the historical-basemaps project. Historical borders are approximate.":"Fronteiras por volta de {y}, do projeto historical-basemaps. As fronteiras históricas são aproximadas.","Countries":"Países","Cities":"Cidades","Wonders":"Maravilhas","Nature":"Natureza","Rivers":"Rios","Lakes":"Lagos","Unions":"Uniões","Empires":"Impérios","Space":"Espaço","Earth":"Terra","How big is it really?":"Qual é o tamanho de verdade?","Flat maps stretch everything near the poles. Tap a country, or search for a city, river, lake, rainforest or the EU. Then drag it around.":"Os mapas planos esticam tudo perto dos polos. Toque num país ou procure uma cidade, rio, lago, floresta tropical ou a UE. Depois arraste-o pelo mapa.","History":"História","Empires through time":"Impérios ao longo do tempo","The borders of great empires at a moment in their history, next to today’s world. Historical borders are approximate.":"As fronteiras de grandes impérios num momento da sua história, ao lado do mundo de hoje. As fronteiras históricas são aproximadas.","Space, at true size":"O espaço em tamanho real","Real features from planets and moons, laid on Earth at their real size.":"Lugares reais de planetas e luas, colocados sobre a Terra no tamanho real.","Classics":"Clássicos","Surprising":"Surpreendentes","Moons & planets":"Luas e planetas","Ancient world":"Mundo antigo","Middle Ages":"Idade Média","Africa & the Americas":"África e Américas","Modern empires":"Impérios modernos","Mars":"Marte","Jupiter & beyond":"Júpiter e além","Moon & Mercury":"Lua e Mercúrio","This is the Earth as it really is":"Esta é a Terra como ela é","On a globe nothing is stretched: every country, city and lake is shown at its true size. Drag to spin it.":"Num globo nada fica esticado: cada país, cidade e lago aparece no tamanho real. Arraste para girá-lo.","Why flat maps lie":"Por que os mapas planos mentem","A globe can’t be flattened without stretching. The usual world map keeps the equator true and stretches everything more and more toward the poles. That’s why Greenland looks as big as Africa.":"Não dá para achatar um globo sem esticá-lo. O mapa-múndi habitual mantém o equador fiel e estica tudo cada vez mais em direção aos polos. Por isso a Groenlândia parece tão grande quanto a África.","Choose your own centre":"Escolha o seu próprio centro","The dashed line through the middle is where your flat map will be true to size. Spin the globe to put any place on it, for example Greenland or Antarctica.":"A linha tracejada no meio é onde o seu mapa plano terá o tamanho real. Gire o globo para colocar qualquer lugar sobre ela, por exemplo a Groenlândia ou a Antártida.","Now flatten it":"Agora achate-o","Press “{b}”. You get a new flat map stretched away from your line instead of from the equator. Then drag countries around to see the difference.":"Toque em “{b}”. Você terá um novo mapa plano, esticado a partir da sua linha e não do equador. Depois arraste países para ver a diferença.","About this map":"Sobre este mapa","Every flat world map has to stretch the round Earth. The usual one, the Mercator map, keeps shapes right but makes everything grow toward the poles. That is why Greenland looks as big as Africa, although Africa is about 14 times bigger.":"Todo mapa-múndi plano precisa esticar a Terra, que é redonda. O mais comum, o mapa de Mercator, mantém as formas certas, mas faz tudo crescer em direção aos polos. Por isso a Groenlândia parece tão grande quanto a África, embora a África seja cerca de 14 vezes maior.","Here you can drag countries, cities, rivers, empires and even places from space across the map and see how big they really are.":"Aqui você pode arrastar países, cidades, rios, impérios e até lugares do espaço pelo mapa e ver o tamanho real deles.","Made by {name} in Kampala, Uganda.":"Feito por {name} em Kampala, Uganda.","Also by me: {link}, a secret message hidden in a word search.":"Também meu: {link}, uma mensagem secreta escondida num caça-palavras.","Sources":"Fontes","Map data: Natural Earth. Historical borders: {hb} by André Ourednik (GPL-3.0). Sizes of space features: NASA.":"Dados do mapa: Natural Earth. Fronteiras históricas: {hb}, de André Ourednik (GPL-3.0). Tamanhos dos lugares do espaço: NASA.","Greenland vs Africa":"Groenlândia vs. África","Russia on the equator":"A Rússia no equador","Canada at the equator":"O Canadá no equador","Alaska over the USA":"O Alasca sobre os EUA","Africa vs USA, China & India":"África vs. EUA, China e Índia","Indonesia over Europe":"Indonésia sobre a Europa","Australia over Europe":"Austrália sobre a Europa","Brazil over Europe":"Brasil sobre a Europa","Mexico over Europe":"México sobre a Europa","DR Congo over Western Europe":"RD do Congo sobre a Europa Ocidental","Kazakhstan over Western Europe":"Cazaquistão sobre a Europa Ocidental","Chile laid across Europe":"O Chile deitado sobre a Europa","Japan over Europe":"Japão sobre a Europa","EU vs USA":"UE vs. EUA","Amazon rainforest over Europe":"A Amazônia sobre a Europa","Sahara over the USA":"O Saara sobre os EUA","Himalayas across Europe":"O Himalaia sobre a Europa","The Nile across the USA":"O Nilo atravessando os EUA","Amazon river across Australia":"O rio Amazonas atravessando a Austrália","Mississippi vs Danube":"Mississippi vs. Danúbio","Lake Victoria over Ireland":"O lago Vitória sobre a Irlanda","Tokyo vs London":"Tóquio vs. Londres","Mexico City vs Paris":"Cidade do México vs. Paris","Beijing vs New York":"Pequim vs. Nova York","Los Angeles vs Vienna":"Los Angeles vs. Viena","The Great Wall across the USA":"A Grande Muralha atravessando os EUA","Trans-Siberian Railway across the USA":"A Transiberiana atravessando os EUA","Route 66 across Europe":"A Rota 66 atravessando a Europa","Great Barrier Reef over Italy":"A Grande Barreira de Coral sobre a Itália","Grand Canyon across England":"O Grand Canyon sobre a Inglaterra","Antarctica at the equator":"A Antártida no equador","Ganymede vs Mercury":"Ganimedes vs. Mercúrio","Titan over Russia":"Titã sobre a Rússia","Enceladus over Great Britain":"Encélado sobre a Grã-Bretanha","Gale Crater over London":"A cratera Gale sobre Londres","Roman Empire over the USA":"O Império Romano sobre os EUA","Alexander’s empire over Europe":"O império de Alexandre sobre a Europa","Persian Empire vs the EU":"O Império Persa vs. a UE","Han China vs Roman Empire":"A China Han vs. o Império Romano","Ancient Egypt over Germany":"O Egito Antigo sobre a Alemanha","Mongol Empire vs Africa":"O Império Mongol vs. a África","Mongol Empire vs Roman Empire":"O Império Mongol vs. o Império Romano","Byzantine Empire then, Turkey now":"O Império Bizantino antes, a Turquia hoje","Holy Roman Empire vs Germany":"O Sacro Império vs. a Alemanha","Inca Empire across Europe":"O Império Inca atravessando a Europa","Aztec Empire over Austria":"O Império Asteca sobre a Áustria","Mali Empire over Western Europe":"O Império do Mali sobre a Europa Ocidental","Kingdom of Buganda vs Uganda":"O Reino de Buganda vs. Uganda","Austria-Hungary vs Austria today":"Áustria-Hungria vs. a Áustria de hoje","Ottoman Empire over the USA":"O Império Otomano sobre os EUA","Russian Empire at the equator":"O Império Russo no equador","Soviet Union vs Russia today":"A União Soviética vs. a Rússia de hoje","Olympus Mons over France":"O Monte Olimpo sobre a França","Valles Marineris across the USA":"Valles Marineris atravessando os EUA","Hellas Basin over Europe":"A bacia de Hellas sobre a Europa","Mars over Russia":"Marte sobre a Rússia","Phobos over Paris":"Fobos sobre Paris","Great Red Spot vs Earth":"A Grande Mancha Vermelha vs. a Terra","Europa over the USA":"Europa (lua) sobre os EUA","Pluto over Europe":"Plutão sobre a Europa","Pluto’s heart over Western Europe":"O coração de Plutão sobre a Europa Ocidental","Ceres over Spain":"Ceres sobre a Espanha","Loki Patera over Austria":"Loki Patera sobre a Áustria","The Moon over Australia":"A Lua sobre a Austrália","Tycho crater over London":"A cratera Tycho sobre Londres","Caloris Basin over India":"A bacia Caloris sobre a Índia","Mars · tallest volcano in the solar system":"Marte · o vulcão mais alto do sistema solar","Jupiter · giant storm":"Júpiter · tempestade gigante","Mars · canyon system":"Marte · sistema de cânions","Mars · impact crater":"Marte · cratera de impacto","Earth’s moon · its face as we see it":"A Lua · a face que vemos","Planet · its face as seen from space":"Planeta · visto do espaço","Dwarf planet":"Planeta anão","Pluto · the left half of its “heart”":"Plutão · a metade esquerda do seu “coração”","Jupiter’s icy moon":"A lua gelada de Júpiter","Dwarf planet in the asteroid belt":"Planeta anão do cinturão de asteroides","Mercury · impact crater":"Mercúrio · cratera de impacto","Io · lava lake":"Io · lago de lava","Moon · crater":"Lua · cratera","Mars’ moon":"Lua de Marte","Jupiter’s largest moon":"A maior lua de Júpiter","Saturn’s largest moon":"A maior lua de Saturno","Jupiter’s volcanic moon":"A lua vulcânica de Júpiter","Saturn’s icy moon":"A lua gelada de Saturno","Asteroid":"Asteroide","Moon · lava plain":"Lua · planície de lava","Mars · crater":"Marte · cratera","About 600 km across and nearly 22 km high: about 2.5× as tall as Everest.":"Cerca de 600 km de largura e quase 22 km de altura: cerca de 2,5 vezes a altura do Everest.","About 16,000 km across, wider than the whole Earth (12,742 km). It has been shrinking for over a century.":"Cerca de 16.000 km de largura, mais que a Terra inteira (12.742 km). Vem encolhendo há mais de um século.","More than 4,000 km long and up to 7 km deep.":"Mais de 4.000 km de comprimento e até 7 km de profundidade.","About 2,300 km across, one of the largest craters in the solar system.":"Cerca de 2.300 km de largura, uma das maiores crateras do sistema solar.","3,474 km in diameter.":"3.474 km de diâmetro.","6,779 km in diameter, about half as wide as Earth.":"6.779 km de diâmetro, cerca da metade da Terra.","2,377 km in diameter, smaller than our Moon.":"2.377 km de diâmetro, menor que a nossa Lua.","An icy plain about 1,050 × 800 km.":"Uma planície gelada de cerca de 1.050 × 800 km.","3,122 km across, a little smaller than our Moon.":"3.122 km de largura, um pouco menor que a nossa Lua.","About 940 km across.":"Cerca de 940 km de largura.","About 1,550 km across.":"Cerca de 1.550 km de largura.","A lava lake about 200 km across on Jupiter’s volcanic moon Io.":"Um lago de lava de cerca de 200 km de largura em Io, a lua vulcânica de Júpiter.","A bright crater about 85 km across.":"Uma cratera brilhante de cerca de 85 km de largura.","A tiny moon only about 22 km across.":"Uma lua minúscula com apenas cerca de 22 km de largura.","4,879 km in diameter, the smallest planet.":"4.879 km de diâmetro, o menor planeta.","5,268 km across, the largest moon in the solar system and wider than Mercury.":"5.268 km de largura, a maior lua do sistema solar e mais larga que Mercúrio.","5,150 km across, with a thick atmosphere and lakes of methane.":"5.150 km de largura, com atmosfera espessa e lagos de metano.","3,643 km across, the most volcanic place in the solar system.":"3.643 km de largura, o lugar mais vulcânico do sistema solar.","About 504 km across, with water jets shooting out of its south pole.":"Cerca de 504 km de largura, com jatos de água saindo do polo sul.","About 525 km across, one of the largest asteroids.":"Cerca de 525 km de largura, um dos maiores asteroides.","A dark lava plain about 1,145 km across, easy to see with the naked eye.":"Uma planície escura de lava com cerca de 1.145 km de largura, fácil de ver a olho nu.","About 154 km across, where NASA’s Curiosity rover landed in 2012.":"Cerca de 154 km de largura; foi ali que o rover Curiosity da NASA pousou em 2012.","Wonder · Ming-era wall, route simplified":"Maravilha · muralha da era Ming, traçado simplificado","Railway · Moscow to Vladivostok":"Ferrovia · de Moscou a Vladivostok","Road · Chicago to Santa Monica":"Estrada · de Chicago a Santa Mônica","Wonder · canyon":"Maravilha · cânion","Canal · Mediterranean to Red Sea":"Canal · do Mediterrâneo ao mar Vermelho","Canal · Atlantic to Pacific":"Canal · do Atlântico ao Pacífico","Wonder · coral reef, outline approximate":"Maravilha · recife de coral, contorno aproximado","The Ming-era wall is about 8,850 km long including trenches and natural barriers; all walls from every dynasty add up to about 21,000 km. The line shows a simplified route.":"A muralha da era Ming tem cerca de 8.850 km, contando fossos e barreiras naturais; todas as muralhas de todas as dinastias somam cerca de 21.000 km. A linha mostra um traçado simplificado.","9,289 km, the longest railway line in the world.":"9.289 km, a linha ferroviária mais longa do mundo.","About 3,940 km (2,448 miles) across eight US states.":"Cerca de 3.940 km (2.448 milhas) atravessando oito estados dos EUA.","About 446 km long and up to 1.8 km deep.":"Cerca de 446 km de comprimento e até 1,8 km de profundidade.","About 193 km long.":"Cerca de 193 km de comprimento.","About 82 km long.":"Cerca de 82 km de comprimento.","The marine park covers about 344,400 km² along 2,300 km of coast. The outline is approximate.":"O parque marinho cobre cerca de 344.400 km² ao longo de 2.300 km de costa. O contorno é aproximado."},"it":{"Search a country, city, river, Mars…":"Cerca un paese, città, fiume, Marte…","Search a place, Mars…":"Cerca un luogo, Marte…","Loading the world…":"Caricamento del mondo…","Turn into a globe":"Trasforma in globo","Back to normal":"Torna alla mappa normale","Normal map":"Mappa normale","Flatten from here":"Appiattisci da qui","Flatten here":"Appiattisci qui","Back to the flat map":"Torna alla mappa piatta","Back":"Indietro","Skip":"Salta","Next":"Avanti","Got it":"Capito","Step {i} of {n}":"Passo {i} di {n}","Your new map":"La tua nuova mappa","True to size along your line":"In scala lungo la tua linea","Places near the dashed line are now shown at their real size. Far from it, they get stretched, just like Greenland on the normal map. Drag a country away from the line to watch it grow.":"I luoghi vicino alla linea tratteggiata ora sono mostrati nella loro grandezza reale. Lontano da essa vengono stirati, proprio come la Groenlandia sulla mappa normale. Trascina un paese lontano dalla linea e guardalo crescere.","Filter…":"Filtra…","Nothing found.":"Nessun risultato.","Browse everything ▾":"Sfoglia tutto ▾","Browse all space objects ▾":"Tutti gli oggetti spaziali ▾","Browse all empires ▾":"Tutti gli imperi ▾","Clear all":"Cancella tutto","Equator":"Equatore","Centre line: no distortion":"Linea centrale: nessuna distorsione","Your new centre line":"La tua nuova linea centrale","Centred on {c}":"Centrata su {c}","Send home":"Rimanda a casa","✕ Remove":"✕ Rimuovi","Click to keep this open":"Clicca per tenerlo aperto","Tap a shape for details. Double-tap it to remove it.":"Tocca una forma per i dettagli. Toccala due volte per rimuoverla.","Point at a shape for details. Double-click or right-click it to remove it.":"Passa il mouse su una forma per i dettagli. Doppio clic o clic destro per rimuoverla.","{r}× the size of {n}":"{r}× la grandezza di {n}","{r}× as long as {n}":"{r}× la lunghezza di {n}","{r}× smaller than {n}":"{r}× più piccolo di {n}","{r}× shorter than {n}":"{r}× più corto di {n}","About the same size as {n}":"Più o meno grande come {n}","About the same length as {n}":"Più o meno lungo come {n}","On a globe everything is shown at its true size":"Su un globo tutto è mostrato nella sua grandezza reale","Drawn about true to size here":"Qui è disegnato quasi in scala","Drawn <em>{r}×</em> too big here":"Qui è disegnato <em>{r}×</em> troppo grande","Drawn <em>{r}×</em> too long here":"Qui è disegnato <em>{r}×</em> troppo lungo","{r}× at home":"{r}× al suo posto","km long":"km di lunghezza","million":"milioni","The map could not load. Please refresh.":"Impossibile caricare la mappa. Ricarica la pagina.","About":"Informazioni","Language":"Lingua","Close":"Chiudi","Search":"Cerca","W":"O","Country":"Paese","Union of 27 countries":"Unione di 27 paesi","Continent":"Continente","River":"Fiume","Lake":"Lago","City · built-up area":"Città · area urbana","Empire · {y}":"Impero · {y}","River basin · rainforest":"Bacino fluviale · foresta pluviale","Island · rainforest":"Isola · foresta pluviale","Island":"Isola","Peninsula":"Penisola","Basin":"Bacino","Mountains":"Montagne","Plain":"Pianura","Plateau":"Altopiano","Desert":"Deserto","Region":"Regione","Borders around {y}, from the historical-basemaps project. Historical borders are approximate.":"Confini intorno al {y}, dal progetto historical-basemaps. I confini storici sono approssimativi.","Countries":"Paesi","Cities":"Città","Wonders":"Meraviglie","Nature":"Natura","Rivers":"Fiumi","Lakes":"Laghi","Unions":"Unioni","Empires":"Imperi","Space":"Spazio","Earth":"Terra","How big is it really?":"Quanto è grande davvero?","Flat maps stretch everything near the poles. Tap a country, or search for a city, river, lake, rainforest or the EU. Then drag it around.":"Le mappe piatte stirano tutto vicino ai poli. Tocca un paese o cerca una città, un fiume, un lago, una foresta pluviale o l’UE. Poi trascinalo sulla mappa.","History":"Storia","Empires through time":"Imperi nel tempo","The borders of great empires at a moment in their history, next to today’s world. Historical borders are approximate.":"I confini di grandi imperi in un momento della loro storia, accanto al mondo di oggi. I confini storici sono approssimativi.","Space, at true size":"Lo spazio in scala reale","Real features from planets and moons, laid on Earth at their real size.":"Luoghi reali di pianeti e lune, posati sulla Terra nella loro grandezza reale.","Classics":"Classici","Surprising":"Sorprendenti","Moons & planets":"Lune e pianeti","Ancient world":"Mondo antico","Middle Ages":"Medioevo","Africa & the Americas":"Africa e Americhe","Modern empires":"Imperi moderni","Mars":"Marte","Jupiter & beyond":"Giove e oltre","Moon & Mercury":"Luna e Mercurio","This is the Earth as it really is":"Questa è la Terra com’è davvero","On a globe nothing is stretched: every country, city and lake is shown at its true size. Drag to spin it.":"Su un globo niente è stirato: ogni paese, città e lago è mostrato nella sua grandezza reale. Trascina per farlo girare.","Why flat maps lie":"Perché le mappe piatte mentono","A globe can’t be flattened without stretching. The usual world map keeps the equator true and stretches everything more and more toward the poles. That’s why Greenland looks as big as Africa.":"Un globo non si può appiattire senza stirarlo. La solita mappa del mondo mantiene fedele l’equatore e stira tutto sempre di più verso i poli. Per questo la Groenlandia sembra grande quanto l’Africa.","Choose your own centre":"Scegli il tuo centro","The dashed line through the middle is where your flat map will be true to size. Spin the globe to put any place on it, for example Greenland or Antarctica.":"La linea tratteggiata al centro è dove la tua mappa piatta sarà in scala. Gira il globo per metterci sopra qualsiasi luogo, per esempio la Groenlandia o l’Antartide.","Now flatten it":"Ora appiattiscilo","Press “{b}”. You get a new flat map stretched away from your line instead of from the equator. Then drag countries around to see the difference.":"Premi “{b}”. Otterrai una nuova mappa piatta, stirata a partire dalla tua linea invece che dall’equatore. Poi trascina i paesi per vedere la differenza.","About this map":"Informazioni su questa mappa","Every flat world map has to stretch the round Earth. The usual one, the Mercator map, keeps shapes right but makes everything grow toward the poles. That is why Greenland looks as big as Africa, although Africa is about 14 times bigger.":"Ogni mappa del mondo piatta deve stirare la Terra, che è rotonda. Quella più comune, la carta di Mercatore, mantiene le forme ma fa crescere tutto verso i poli. Ecco perché la Groenlandia sembra grande quanto l’Africa, anche se l’Africa è circa 14 volte più grande.","Here you can drag countries, cities, rivers, empires and even places from space across the map and see how big they really are.":"Qui puoi trascinare paesi, città, fiumi, imperi e perfino luoghi dello spazio sulla mappa e vedere quanto sono grandi davvero.","Made by {name} in Kampala, Uganda.":"Creato da {name} a Kampala, in Uganda.","Also by me: {link}, a secret message hidden in a word search.":"Sempre mio: {link}, un messaggio segreto nascosto in un crucipuzzle.","Sources":"Fonti","Map data: Natural Earth. Historical borders: {hb} by André Ourednik (GPL-3.0). Sizes of space features: NASA.":"Dati della mappa: Natural Earth. Confini storici: {hb} di André Ourednik (GPL-3.0). Dimensioni dei luoghi dello spazio: NASA.","Greenland vs Africa":"Groenlandia vs Africa","Russia on the equator":"La Russia all’equatore","Canada at the equator":"Il Canada all’equatore","Alaska over the USA":"L’Alaska sopra gli USA","Africa vs USA, China & India":"Africa vs USA, Cina e India","Indonesia over Europe":"Indonesia sopra l’Europa","Australia over Europe":"Australia sopra l’Europa","Brazil over Europe":"Brasile sopra l’Europa","Mexico over Europe":"Messico sopra l’Europa","DR Congo over Western Europe":"RD del Congo sopra l’Europa occidentale","Kazakhstan over Western Europe":"Kazakistan sopra l’Europa occidentale","Chile laid across Europe":"Il Cile disteso sull’Europa","Japan over Europe":"Giappone sopra l’Europa","EU vs USA":"UE vs USA","Amazon rainforest over Europe":"L’Amazzonia sopra l’Europa","Sahara over the USA":"Il Sahara sopra gli USA","Himalayas across Europe":"L’Himalaya sopra l’Europa","The Nile across the USA":"Il Nilo attraverso gli USA","Amazon river across Australia":"Il Rio delle Amazzoni attraverso l’Australia","Mississippi vs Danube":"Mississippi vs Danubio","Lake Victoria over Ireland":"Il lago Vittoria sopra l’Irlanda","Tokyo vs London":"Tokyo vs Londra","Mexico City vs Paris":"Città del Messico vs Parigi","Beijing vs New York":"Pechino vs New York","The Great Wall across the USA":"La Grande Muraglia attraverso gli USA","Trans-Siberian Railway across the USA":"La Transiberiana attraverso gli USA","Route 66 across Europe":"La Route 66 attraverso l’Europa","Great Barrier Reef over Italy":"La Grande barriera corallina sopra l’Italia","Grand Canyon across England":"Il Grand Canyon sopra l’Inghilterra","Antarctica at the equator":"L’Antartide all’equatore","Ganymede vs Mercury":"Ganimede vs Mercurio","Titan over Russia":"Titano sopra la Russia","Enceladus over Great Britain":"Encelado sopra la Gran Bretagna","Gale Crater over London":"Il cratere Gale sopra Londra","Roman Empire over the USA":"L’Impero romano sopra gli USA","Alexander’s empire over Europe":"L’impero di Alessandro sopra l’Europa","Persian Empire vs the EU":"L’Impero persiano vs l’UE","Han China vs Roman Empire":"La Cina Han vs l’Impero romano","Ancient Egypt over Germany":"L’antico Egitto sopra la Germania","Mongol Empire vs Africa":"L’Impero mongolo vs l’Africa","Mongol Empire vs Roman Empire":"L’Impero mongolo vs l’Impero romano","Byzantine Empire then, Turkey now":"L’Impero bizantino allora, la Turchia oggi","Holy Roman Empire vs Germany":"Il Sacro Romano Impero vs la Germania","Inca Empire across Europe":"L’Impero inca attraverso l’Europa","Aztec Empire over Austria":"L’Impero azteco sopra l’Austria","Mali Empire over Western Europe":"L’Impero del Mali sopra l’Europa occidentale","Kingdom of Buganda vs Uganda":"Il Regno di Buganda vs l’Uganda","Austria-Hungary vs Austria today":"L’Austria-Ungheria vs l’Austria di oggi","Ottoman Empire over the USA":"L’Impero ottomano sopra gli USA","Russian Empire at the equator":"L’Impero russo all’equatore","Soviet Union vs Russia today":"L’Unione Sovietica vs la Russia di oggi","Olympus Mons over France":"Olympus Mons sopra la Francia","Valles Marineris across the USA":"Valles Marineris attraverso gli USA","Hellas Basin over Europe":"Il bacino Hellas sopra l’Europa","Mars over Russia":"Marte sopra la Russia","Phobos over Paris":"Fobos sopra Parigi","Great Red Spot vs Earth":"La Grande Macchia Rossa vs la Terra","Europa over the USA":"Europa (luna) sopra gli USA","Pluto over Europe":"Plutone sopra l’Europa","Pluto’s heart over Western Europe":"Il cuore di Plutone sopra l’Europa occidentale","Ceres over Spain":"Cerere sopra la Spagna","Loki Patera over Austria":"Loki Patera sopra l’Austria","The Moon over Australia":"La Luna sopra l’Australia","Tycho crater over London":"Il cratere Tycho sopra Londra","Caloris Basin over India":"Il bacino Caloris sopra l’India","Mars · tallest volcano in the solar system":"Marte · il vulcano più alto del sistema solare","Jupiter · giant storm":"Giove · tempesta gigante","Mars · canyon system":"Marte · sistema di canyon","Mars · impact crater":"Marte · cratere da impatto","Earth’s moon · its face as we see it":"La Luna · la faccia che vediamo","Planet · its face as seen from space":"Pianeta · visto dallo spazio","Dwarf planet":"Pianeta nano","Pluto · the left half of its “heart”":"Plutone · la metà sinistra del suo “cuore”","Jupiter’s icy moon":"La luna ghiacciata di Giove","Dwarf planet in the asteroid belt":"Pianeta nano nella fascia degli asteroidi","Mercury · impact crater":"Mercurio · cratere da impatto","Io · lava lake":"Io · lago di lava","Moon · crater":"Luna · cratere","Mars’ moon":"Luna di Marte","Jupiter’s largest moon":"La luna più grande di Giove","Saturn’s largest moon":"La luna più grande di Saturno","Jupiter’s volcanic moon":"La luna vulcanica di Giove","Saturn’s icy moon":"La luna ghiacciata di Saturno","Asteroid":"Asteroide","Moon · lava plain":"Luna · pianura di lava","Mars · crater":"Marte · cratere","About 600 km across and nearly 22 km high: about 2.5× as tall as Everest.":"Circa 600 km di larghezza e quasi 22 km di altezza: circa 2,5 volte l’Everest.","About 16,000 km across, wider than the whole Earth (12,742 km). It has been shrinking for over a century.":"Circa 16.000 km di larghezza, più di tutta la Terra (12.742 km). Si sta restringendo da oltre un secolo.","More than 4,000 km long and up to 7 km deep.":"Oltre 4.000 km di lunghezza e fino a 7 km di profondità.","About 2,300 km across, one of the largest craters in the solar system.":"Circa 2.300 km di larghezza, uno dei crateri più grandi del sistema solare.","3,474 km in diameter.":"3.474 km di diametro.","6,779 km in diameter, about half as wide as Earth.":"6.779 km di diametro, circa la metà della Terra.","2,377 km in diameter, smaller than our Moon.":"2.377 km di diametro, più piccolo della nostra Luna.","An icy plain about 1,050 × 800 km.":"Una pianura ghiacciata di circa 1.050 × 800 km.","3,122 km across, a little smaller than our Moon.":"3.122 km di larghezza, un po’ più piccola della nostra Luna.","About 940 km across.":"Circa 940 km di larghezza.","About 1,550 km across.":"Circa 1.550 km di larghezza.","A lava lake about 200 km across on Jupiter’s volcanic moon Io.":"Un lago di lava largo circa 200 km su Io, la luna vulcanica di Giove.","A bright crater about 85 km across.":"Un cratere luminoso largo circa 85 km.","A tiny moon only about 22 km across.":"Una luna minuscola, larga solo circa 22 km.","4,879 km in diameter, the smallest planet.":"4.879 km di diametro, il pianeta più piccolo.","5,268 km across, the largest moon in the solar system and wider than Mercury.":"5.268 km di larghezza, la luna più grande del sistema solare, più larga di Mercurio.","5,150 km across, with a thick atmosphere and lakes of methane.":"5.150 km di larghezza, con un’atmosfera densa e laghi di metano.","3,643 km across, the most volcanic place in the solar system.":"3.643 km di larghezza, il luogo più vulcanico del sistema solare.","About 504 km across, with water jets shooting out of its south pole.":"Circa 504 km di larghezza, con getti d’acqua che escono dal polo sud.","About 525 km across, one of the largest asteroids.":"Circa 525 km di larghezza, uno degli asteroidi più grandi.","A dark lava plain about 1,145 km across, easy to see with the naked eye.":"Una pianura scura di lava larga circa 1.145 km, ben visibile a occhio nudo.","About 154 km across, where NASA’s Curiosity rover landed in 2012.":"Circa 154 km di larghezza; qui è atterrato il rover Curiosity della NASA nel 2012.","Wonder · Ming-era wall, route simplified":"Meraviglia · muraglia di epoca Ming, percorso semplificato","Railway · Moscow to Vladivostok":"Ferrovia · da Mosca a Vladivostok","Road · Chicago to Santa Monica":"Strada · da Chicago a Santa Monica","Wonder · canyon":"Meraviglia · canyon","Canal · Mediterranean to Red Sea":"Canale · dal Mediterraneo al Mar Rosso","Canal · Atlantic to Pacific":"Canale · dall’Atlantico al Pacifico","Wonder · coral reef, outline approximate":"Meraviglia · barriera corallina, contorno approssimativo","The Ming-era wall is about 8,850 km long including trenches and natural barriers; all walls from every dynasty add up to about 21,000 km. The line shows a simplified route.":"La muraglia di epoca Ming è lunga circa 8.850 km, compresi fossati e barriere naturali; tutte le mura di tutte le dinastie sommano circa 21.000 km. La linea mostra un percorso semplificato.","9,289 km, the longest railway line in the world.":"9.289 km, la linea ferroviaria più lunga del mondo.","About 3,940 km (2,448 miles) across eight US states.":"Circa 3.940 km (2.448 miglia) attraverso otto stati degli USA.","About 446 km long and up to 1.8 km deep.":"Circa 446 km di lunghezza e fino a 1,8 km di profondità.","About 193 km long.":"Circa 193 km di lunghezza.","About 82 km long.":"Circa 82 km di lunghezza.","The marine park covers about 344,400 km² along 2,300 km of coast. The outline is approximate.":"Il parco marino copre circa 344.400 km² lungo 2.300 km di costa. Il contorno è approssimativo."}};
+for(const [l,a] of Object.entries({"es": ["Compartir", "Compartir esta comparación", "Copiar enlace", "¡Copiado!", "Correo", "Más…", "{list}: mira su tamaño real", "Mira lo grandes que son los países de verdad", "Satélite", "Mapa", "Imagen de satélite: NASA Blue Marble."], "de": ["Teilen", "Diesen Vergleich teilen", "Link kopieren", "Kopiert!", "E-Mail", "Mehr…", "{list}: so groß ist es wirklich", "Sieh dir an, wie groß Länder wirklich sind", "Satellit", "Karte", "Satellitenbild: NASA Blue Marble."], "fr": ["Partager", "Partager cette comparaison", "Copier le lien", "Copié !", "E-mail", "Plus…", "{list} : voyez la vraie taille", "Découvrez la vraie taille des pays", "Satellite", "Carte", "Image satellite : NASA Blue Marble."], "pt": ["Compartilhar", "Compartilhar esta comparação", "Copiar link", "Copiado!", "E-mail", "Mais…", "{list}: veja o tamanho real", "Veja o tamanho real dos países", "Satélite", "Mapa", "Imagem de satélite: NASA Blue Marble."], "it": ["Condividi", "Condividi questo confronto", "Copia link", "Copiato!", "Email", "Altro…", "{list}: guarda la grandezza reale", "Scopri quanto sono grandi davvero i paesi", "Satellite", "Mappa", "Immagine satellitare: NASA Blue Marble."]}))a.forEach((x,i)=>{I18N[l][["Share", "Share this comparison", "Copy link", "Copied!", "Email", "More\u2026", "{list}: see the real size", "See how big countries really are", "Satellite", "Map", "Satellite image: NASA Blue Marble."][i]]=x});
+for(const [k,v] of Object.entries({"Ideas": ["Ideas", "Ideen", "Idées", "Ideias", "Idee"], "All": ["Todo", "Alle", "Tout", "Tudo", "Tutti"], "Biggest first": ["Más grandes primero", "Größte zuerst", "Les plus grands d’abord", "Maiores primeiro", "Prima i più grandi"], "A–Z": ["A–Z", "A–Z", "A–Z", "A–Z", "A–Z"], "Hide menu": ["Ocultar menú", "Menü ausblenden", "Masquer le menu", "Ocultar menu", "Nascondi menu"], "Show menu": ["Mostrar menú", "Menü einblenden", "Afficher le menu", "Mostrar menu", "Mostra menu"], "Continents": ["Continentes", "Kontinente", "Continents", "Continentes", "Continenti"], "Groups": ["Grupos", "Gruppen", "Groupes", "Grupos", "Gruppi"], "All cities": ["Todas las ciudades", "Alle Städte", "Toutes les villes", "Todas as cidades", "Tutte le città"], "Africa": ["África", "Afrika", "Afrique", "África", "Africa"], "Asia": ["Asia", "Asien", "Asie", "Ásia", "Asia"], "Europe": ["Europa", "Europa", "Europe", "Europa", "Europa"], "Americas": ["América", "Amerika", "Amériques", "Américas", "Americhe"], "Oceania": ["Oceanía", "Ozeanien", "Océanie", "Oceania", "Oceania"], "Deserts & ice": ["Desiertos y hielo", "Wüsten & Eis", "Déserts et glaces", "Desertos e gelo", "Deserti e ghiacci"], "Mountains & plateaus": ["Montañas y mesetas", "Gebirge & Hochebenen", "Montagnes et plateaux", "Montanhas e planaltos", "Montagne e altopiani"], "Rainforests & basins": ["Selvas y cuencas", "Regenwälder & Becken", "Forêts tropicales et bassins", "Florestas e bacias", "Foreste pluviali e bacini"], "Islands & peninsulas": ["Islas y penínsulas", "Inseln & Halbinseln", "Îles et péninsules", "Ilhas e penínsulas", "Isole e penisole"], "Plains & regions": ["Llanuras y regiones", "Ebenen & Regionen", "Plaines et régions", "Planícies e regiões", "Pianure e regioni"], "Ancient": ["Antigüedad", "Antike", "Antiquité", "Antiguidade", "Antichità"], "Early modern": ["Edad Moderna", "Frühe Neuzeit", "Époque moderne", "Idade Moderna", "Età moderna"], "Modern": ["Contemporánea", "Moderne", "Époque contemporaine", "Contemporânea", "Età contemporanea"], "Built by people": ["Hecho por el ser humano", "Von Menschen gebaut", "Construit par l’homme", "Feito pelo ser humano", "Costruito dall’uomo"], "Jupiter, Saturn & beyond": ["Júpiter, Saturno y más allá", "Jupiter, Saturn & weiter", "Jupiter, Saturne et au-delà", "Júpiter, Saturno e além", "Giove, Saturno e oltre"], "Continents & groups": ["Continentes y grupos", "Kontinente & Gruppen", "Continents et groupes", "Continentes e grupos", "Continenti e gruppi"], "City vs city": ["Ciudad vs. ciudad", "Stadt vs. Stadt", "Ville contre ville", "Cidade vs. cidade", "Città vs città"], "City vs country": ["Ciudad vs. país", "Stadt vs. Land", "Ville contre pays", "Cidade vs. país", "Città vs paese"], "Forests & deserts": ["Selvas y desiertos", "Wälder & Wüsten", "Forêts et déserts", "Florestas e desertos", "Foreste e deserti"], "Rivers & lakes": ["Ríos y lagos", "Flüsse & Seen", "Fleuves et lacs", "Rios e lagos", "Fiumi e laghi"], "Group of {n} countries": ["Grupo de {n} países", "Gruppe aus {n} Ländern", "Groupe de {n} pays", "Grupo de {n} países", "Gruppo di {n} paesi"], "Flat maps stretch everything near the poles. Tap a country on the map or pick one here, then drag it around.": ["Los mapas planos estiran todo lo que está cerca de los polos. Toca un país en el mapa o elige uno aquí y arrástralo.", "Flache Karten strecken alles in Polnähe. Tippe auf ein Land auf der Karte oder wähle hier eins und zieh es herum.", "Les cartes plates étirent tout près des pôles. Touchez un pays sur la carte ou choisissez-en un ici, puis faites-le glisser.", "Os mapas planos esticam tudo perto dos polos. Toque num país no mapa ou escolha um aqui e arraste-o.", "Le mappe piatte stirano tutto vicino ai poli. Tocca un paese sulla mappa o scegline uno qui, poi trascinalo."], "Cities at their real size": ["Ciudades a tamaño real", "Städte in echter Größe", "Les villes à leur vraie taille", "Cidades em tamanho real", "Città nella loro grandezza reale"], "{n} cities, measured by their built-up area: the land actually covered by the city. Put them on top of each other or on a country.": ["{n} ciudades, medidas por su zona urbana: el terreno que de verdad ocupa la ciudad. Ponlas unas sobre otras o sobre un país.", "{n} Städte, gemessen an ihrer bebauten Fläche, also dem Land, das die Stadt wirklich bedeckt. Leg sie übereinander oder auf ein Land.", "{n} villes, mesurées par leur zone urbaine : le terrain réellement couvert par la ville. Superposez-les ou posez-les sur un pays.", "{n} cidades, medidas pela área urbana: o terreno que a cidade realmente ocupa. Coloque umas sobre as outras ou sobre um país.", "{n} città, misurate dalla loro area urbana: il terreno davvero coperto dalla città. Sovrapponile tra loro o a un paese."], "Nature at its real size": ["La naturaleza a tamaño real", "Natur in echter Größe", "La nature à sa vraie taille", "A natureza em tamanho real", "La natura nella sua grandezza reale"], "Rainforests, deserts, mountains, rivers and lakes. Lay them over your own country to feel how big they are.": ["Selvas, desiertos, montañas, ríos y lagos. Ponlos sobre tu propio país para sentir lo grandes que son.", "Regenwälder, Wüsten, Gebirge, Flüsse und Seen. Leg sie über dein eigenes Land und spür, wie groß sie sind.", "Forêts tropicales, déserts, montagnes, fleuves et lacs. Posez-les sur votre pays pour sentir leur taille.", "Florestas tropicais, desertos, montanhas, rios e lagos. Coloque-os sobre o seu país para sentir o tamanho deles.", "Foreste pluviali, deserti, montagne, fiumi e laghi. Mettili sopra il tuo paese per capire quanto sono grandi."], "Tap a place to add it. Tap it again to remove it.": ["Toca un lugar para añadirlo. Tócalo otra vez para quitarlo.", "Tippe auf einen Ort, um ihn hinzuzufügen. Nochmal tippen entfernt ihn.", "Touchez un lieu pour l’ajouter. Touchez-le à nouveau pour le retirer.", "Toque num lugar para adicioná-lo. Toque de novo para removê-lo.", "Tocca un luogo per aggiungerlo. Toccalo di nuovo per rimuoverlo."], "East African Community over Europe": ["La Comunidad de África Oriental sobre Europa", "Ostafrikanische Gemeinschaft über Europa", "La Communauté d’Afrique de l’Est sur l’Europe", "A Comunidade da África Oriental sobre a Europa", "La Comunità dell’Africa orientale sopra l’Europa"], "ASEAN vs the EU": ["ASEAN vs. la UE", "ASEAN vs. EU", "L’ASEAN contre l’UE", "ASEAN vs. a UE", "ASEAN vs l’UE"], "Europe over Africa": ["Europa sobre África", "Europa über Afrika", "L’Europe sur l’Afrique", "A Europa sobre a África", "L’Europa sopra l’Africa"], "Lagos vs London": ["Lagos vs. Londres", "Lagos vs. London", "Lagos contre Londres", "Lagos vs. Londres", "Lagos vs Londra"], "Kampala vs Vienna": ["Kampala vs. Viena", "Kampala vs. Wien", "Kampala contre Vienne", "Kampala vs. Viena", "Kampala vs Vienna"], "Moscow vs Berlin": ["Moscú vs. Berlín", "Moskau vs. Berlin", "Moscou contre Berlin", "Moscou vs. Berlim", "Mosca vs Berlino"], "Tokyo vs Luxembourg": ["Tokio vs. Luxemburgo", "Tokio vs. Luxemburg", "Tokyo contre le Luxembourg", "Tóquio vs. Luxemburgo", "Tokyo vs Lussemburgo"], "Shanghai vs Singapore": ["Shanghái vs. Singapur", "Shanghai vs. Singapur", "Shanghai contre Singapour", "Xangai vs. Singapura", "Shanghai vs Singapore"], "New York vs Rwanda": ["Nueva York vs. Ruanda", "New York vs. Ruanda", "New York contre le Rwanda", "Nova York vs. Ruanda", "New York vs Ruanda"], "Sahara vs Australia": ["El Sahara vs. Australia", "Sahara vs. Australien", "Le Sahara contre l’Australie", "O Saara vs. a Austrália", "Il Sahara vs l’Australia"], "Congo Basin over Europe": ["La cuenca del Congo sobre Europa", "Kongobecken über Europa", "Le bassin du Congo sur l’Europe", "A bacia do Congo sobre a Europa", "Il bacino del Congo sopra l’Europa"], "The Andes over Europe": ["Los Andes sobre Europa", "Die Anden über Europa", "Les Andes sur l’Europe", "Os Andes sobre a Europa", "Le Ande sopra l’Europa"]}))['es','de','fr','pt','it'].forEach((l,i)=>{if(v[i]&&v[i]!==k)I18N[l][k]=v[i]});
+const EN_NAMES={"Marshall Is.": "Marshall Islands", "N. Mariana Is.": "Northern Mariana Islands", "U.S. Virgin Is.": "U.S. Virgin Islands", "S. Geo. and the Is.": "South Georgia and the South Sandwich Islands", "Br. Indian Ocean Ter.": "British Indian Ocean Territory", "Pitcairn Is.": "Pitcairn Islands", "Falkland Is.": "Falkland Islands", "Cayman Is.": "Cayman Islands", "British Virgin Is.": "British Virgin Islands", "Turks and Caicos Is.": "Turks and Caicos Islands", "S. Sudan": "South Sudan", "Solomon Is.": "Solomon Islands", "St. Vin. and Gren.": "Saint Vincent and the Grenadines", "St. Kitts and Nevis": "Saint Kitts and Nevis", "Cook Is.": "Cook Islands", "W. Sahara": "Western Sahara", "St. Pierre and Miquelon": "Saint Pierre and Miquelon", "Wallis and Futuna Is.": "Wallis and Futuna", "Fr. Polynesia": "French Polynesia", "Fr. S. Antarctic Lands": "French Southern and Antarctic Lands", "Eq. Guinea": "Equatorial Guinea", "Dominican Rep.": "Dominican Republic", "Faeroe Is.": "Faroe Islands", "N. Cyprus": "Northern Cyprus", "Dem. Rep. Congo": "DR Congo", "Central African Rep.": "Central African Republic", "Bosnia and Herz.": "Bosnia and Herzegovina", "Indian Ocean Ter.": "Australian Indian Ocean Territories", "Heard I. and McDonald Is.": "Heard Island and McDonald Islands", "Ashmore and Cartier Is.": "Ashmore and Cartier Islands", "Antigua and Barb.": "Antigua and Barbuda", "Macedonia": "North Macedonia", "eSwatini": "Eswatini", "St-Barthélemy": "Saint Barthélemy", "St-Martin": "Saint Martin", "United States of America": "United States"};
+const GROUPS=[["African Union", ["Algeria", "Angola", "Benin", "Botswana", "Burkina Faso", "Burundi", "Cabo Verde", "Cameroon", "Central African Rep.", "Chad", "Comoros", "Congo", "Côte d'Ivoire", "Dem. Rep. Congo", "Djibouti", "Egypt", "Eq. Guinea", "Eritrea", "eSwatini", "Ethiopia", "Gabon", "Gambia", "Ghana", "Guinea", "Guinea-Bissau", "Kenya", "Lesotho", "Liberia", "Libya", "Madagascar", "Malawi", "Mali", "Mauritania", "Mauritius", "Morocco", "Mozambique", "Namibia", "Niger", "Nigeria", "Rwanda", "São Tomé and Principe", "Senegal", "Seychelles", "Sierra Leone", "Somalia", "Somaliland", "South Africa", "S. Sudan", "Sudan", "Tanzania", "Togo", "Tunisia", "Uganda", "W. Sahara", "Zambia", "Zimbabwe"], 55, "au"], ["East African Community", ["Burundi", "Dem. Rep. Congo", "Kenya", "Rwanda", "Somalia", "Somaliland", "S. Sudan", "Tanzania", "Uganda"], 8, "eac"], ["ASEAN", ["Brunei", "Cambodia", "Indonesia", "Laos", "Malaysia", "Myanmar", "Philippines", "Singapore", "Thailand", "Vietnam", "Timor-Leste"], 11, "south east asia"], ["Mercosur", ["Argentina", "Brazil", "Paraguay", "Uruguay", "Bolivia"], 5, "mercosul"], ["G7", ["United States of America", "Canada", "United Kingdom", "France", "Germany", "Italy", "Japan"], 7, "g7"], ["BRICS", ["Brazil", "Russia", "India", "China", "South Africa", "Egypt", "Ethiopia", "Iran", "United Arab Emirates", "Indonesia"], 10, "brics"], ["Arab League", ["Algeria", "Bahrain", "Comoros", "Djibouti", "Egypt", "Iraq", "Jordan", "Kuwait", "Lebanon", "Libya", "Mauritania", "Morocco", "Oman", "Palestine", "Qatar", "Saudi Arabia", "Somalia", "Somaliland", "Sudan", "Syria", "Tunisia", "United Arab Emirates", "Yemen"], 22, "arab"], ["Nordic countries", ["Denmark", "Finland", "Iceland", "Norway", "Sweden"], 5, "scandinavia nordics"], ["Benelux", ["Belgium", "Netherlands", "Luxembourg"], 3, "benelux"]];
+const NAMES={"Great Wall of China":["Gran Muralla China","Chinesische Mauer","Grande Muraille de Chine","Grande Muralha da China","Grande Muraglia cinese"],"Trans-Siberian Railway":["Ferrocarril Transiberiano","Transsibirische Eisenbahn","Transsibérien","Ferrovia Transiberiana","Ferrovia Transiberiana"],"Route 66":["Ruta 66","","","Rota 66",""],"Grand Canyon":["Gran Cañón","","","",""],"Suez Canal":["Canal de Suez","Sueskanal","Canal de Suez","Canal de Suez","Canale di Suez"],"Panama Canal":["Canal de Panamá","Panamakanal","Canal de Panama","Canal do Panamá","Canale di Panama"],"Great Barrier Reef":["Gran Barrera de Coral","","Grande Barrière de corail","Grande Barreira de Coral","Grande barriera corallina"],"The Moon":["La Luna","Der Mond","La Lune","A Lua","La Luna"],"Great Red Spot":["Gran Mancha Roja","Großer Roter Fleck","Grande Tache rouge","Grande Mancha Vermelha","Grande Macchia Rossa"],"Hellas Basin":["Cuenca Hellas","Hellas-Becken","Bassin d’Hellas","Bacia de Hellas","Bacino Hellas"],"Caloris Basin":["Cuenca Caloris","Caloris-Becken","Bassin Caloris","Bacia Caloris","Bacino Caloris"],"Gale Crater":["Cráter Gale","Gale-Krater","Cratère Gale","Cratera Gale","Cratere Gale"],"Mars":["Marte","","","Marte","Marte"],"Mercury":["Mercurio","Merkur","Mercure","Mercúrio","Mercurio"],"Pluto":["Plutón","","Pluton","Plutão","Plutone"],"Ganymede":["Ganímedes","Ganymed","Ganymède","Ganimedes","Ganimede"],"Titan":["Titán","","","Titã","Titano"],"Enceladus":["Encélado","","Encelade","Encélado","Encelado"],"Phobos":["Fobos","","","Fobos","Fobos"],"Ceres":["","","Cérès","","Cerere"],"Io":["Ío","","","",""],"Europa":["","","Europe","",""],"Antarctica":["Antártida","Antarktika","Antarctique","Antártida","Antartide"],"European Union":["Unión Europea","Europäische Union","Union européenne","União Europeia","Unione europea"],"Africa":["África","Afrika","Afrique","África",""],"Asia":["","Asien","Asie","Ásia",""],"North America":["América del Norte","Nordamerika","Amérique du Nord","América do Norte","America del Nord"],"South America":["América del Sur","Südamerika","Amérique du Sud","América do Sul","America del Sud"],"Central America":["América Central","Mittelamerika","Amérique centrale","América Central","America centrale"],"Sahara":["","","","Saara",""],"Amazon Basin":["Cuenca del Amazonas","Amazonasbecken","Bassin amazonien","Bacia Amazônica","Bacino amazzonico"],"Congo Basin":["Cuenca del Congo","Kongobecken","Bassin du Congo","Bacia do Congo","Bacino del Congo"],"Himalayas":["Himalaya","Himalaya","Himalaya","Himalaia","Himalaya"],"Alps":["Alpes","Alpen","Alpes","Alpes","Alpi"],"Andes":["","","","","Ande"],"Rocky Mountains":["Montañas Rocosas","","Montagnes Rocheuses","Montanhas Rochosas","Montagne Rocciose"],"Siberia":["","Sibirien","Sibérie","Sibéria",""],"Scandinavia":["Escandinavia","Skandinavien","Scandinavie","Escandinávia",""],"Balkans":["Balcanes","Balkan","","Bálcãs","Balcani"],"Arabian Peninsula":["Península arábiga","Arabische Halbinsel","Péninsule arabique","Península Arábica","Penisola arabica"],"Iberian Peninsula":["Península ibérica","Iberische Halbinsel","Péninsule ibérique","Península Ibérica","Penisola iberica"],"Gobi Desert":["Desierto de Gobi","Wüste Gobi","Désert de Gobi","Deserto de Gobi","Deserto del Gobi"],"Kalahari Desert":["Desierto de Kalahari","Kalahari","Désert du Kalahari","Deserto do Kalahari","Deserto del Kalahari"],"Tibetan Plateau":["Meseta tibetana","Hochland von Tibet","Plateau tibétain","Planalto Tibetano","Altopiano del Tibet"],"Great Britain":["Gran Bretaña","Großbritannien","Grande-Bretagne","Grã-Bretanha","Gran Bretagna"],"Alaska":["","","","Alasca",""],"Caucasus Mountains":["Cáucaso","Kaukasus","Caucase","Cáucaso","Caucaso"],"Ural Mountains":["Montes Urales","Ural","Oural","Montes Urais","Urali"],"Horn of Africa":["Cuerno de África","Horn von Afrika","Corne de l’Afrique","Chifre da África","Corno d’Africa"],"Indian subcontinent":["Subcontinente indio","Indischer Subkontinent","Sous-continent indien","Subcontinente indiano","Subcontinente indiano"],"Patagonia":["","","Patagonie","Patagônia",""],"Great Plains":["Grandes Llanuras","","Grandes Plaines","Grandes Planícies","Grandi Pianure"],"North European Plain":["Llanura europea del norte","Nordeuropäisches Tiefland","Plaine d’Europe du Nord","Planície Europeia do Norte","Pianura europea settentrionale"],"Anatolia":["","Anatolien","Anatolie","Anatólia",""],"Nile":["Nilo","Nil","Nil","Nilo","Nilo"],"Amazon":["Amazonas","Amazonas","Amazone","Amazonas","Rio delle Amazzoni"],"Danube":["Danubio","Donau","","Danúbio","Danubio"],"Rhine":["Rin","Rhein","Rhin","Reno","Reno"],"Yellow River":["Río Amarillo","Gelber Fluss","Fleuve Jaune","Rio Amarelo","Fiume Giallo"],"Mississippi":["Misisipi","","","",""],"Thames":["Támesis","Themse","Tamise","Tâmisa","Tamigi"],"Elbe":["Elba","","","Elba","Elba"],"Ganges":["","","Gange","","Gange"],"Dnieper":["Dniéper","Dnepr","Dniepr","","Dnepr"],"Yangtze":["Yangtsé","Jangtsekiang","Yangzi Jiang","Yangtzé","Fiume Azzurro"],"Euphrates":["Éufrates","Euphrat","Euphrate","Eufrates","Eufrate"],"Tigris":["","","Tigre","Tigre","Tigri"],"Blue Nile":["Nilo Azul","Blauer Nil","Nil Bleu","Nilo Azul","Nilo Azzurro"],"St. Lawrence":["San Lorenzo","Sankt-Lorenz-Strom","Saint-Laurent","São Lourenço","San Lorenzo"],"Lake Victoria":["Lago Victoria","Victoriasee","Lac Victoria","Lago Vitória","Lago Vittoria"],"Lake Superior":["Lago Superior","Oberer See","Lac Supérieur","Lago Superior","Lago Superiore"],"Lake Baikal":["Lago Baikal","Baikalsee","Lac Baïkal","Lago Baikal","Lago Bajkal"],"Lake Malawi":["Lago Malaui","Malawisee","Lac Malawi","Lago Malawi","Lago Malawi"],"Lake Chad":["Lago Chad","Tschadsee","Lac Tchad","Lago Chade","Lago Ciad"],"London":["Londres","","Londres","Londres","Londra"],"Vienna":["Viena","Wien","Vienne","Viena",""],"Mexico City":["Ciudad de México","Mexiko-Stadt","Mexico","Cidade do México","Città del Messico"],"Beijing":["Pekín","Peking","Pékin","Pequim","Pechino"],"New York":["Nueva York","","","Nova York",""],"Tokyo":["Tokio","Tokio","","Tóquio",""],"Paris":["París","","","","Parigi"],"Rome":["Roma","Rom","","Roma","Roma"],"Munich":["Múnich","München","","Munique","Monaco di Baviera"],"Moscow":["Moscú","Moskau","Moscou","Moscou","Mosca"],"Cairo":["El Cairo","Kairo","Le Caire","","Il Cairo"],"Lisbon":["Lisboa","Lissabon","Lisbonne","Lisboa","Lisbona"],"Athens":["Atenas","Athen","Athènes","Atenas","Atene"],"Brussels":["Bruselas","Brüssel","Bruxelles","Bruxelas","Bruxelles"],"Warsaw":["Varsovia","Warschau","Varsovie","Varsóvia","Varsavia"],"Prague":["Praga","Prag","","Praga","Praga"],"Cologne":["Colonia","Köln","","Colônia","Colonia"],"Milan":["Milán","Mailand","","Milão","Milano"],"Naples":["Nápoles","Neapel","","Nápoles","Napoli"],"Copenhagen":["Copenhague","Kopenhagen","Copenhague","Copenhague","Copenaghen"],"Stockholm":["Estocolmo","","","Estocolmo","Stoccolma"],"Istanbul":["Estambul","","","Istambul",""],"Singapore":["Singapur","Singapur","Singapour","Singapura",""],"Cape Town":["Ciudad del Cabo","Kapstadt","Le Cap","Cidade do Cabo","Città del Capo"],"Roman Empire":["Imperio romano","Römisches Reich","Empire romain","Império Romano","Impero romano"],"Empire of Alexander the Great":["Imperio de Alejandro Magno","Alexanderreich","Empire d’Alexandre le Grand","Império de Alexandre, o Grande","Impero di Alessandro Magno"],"Achaemenid Persian Empire":["Imperio aqueménida","Achämenidenreich","Empire achéménide","Império Aquemênida","Impero achemenide"],"Ancient Egypt":["Antiguo Egipto","Altes Ägypten","Égypte antique","Antigo Egito","Antico Egitto"],"Hittite Empire":["Imperio hitita","Hethiterreich","Empire hittite","Império Hitita","Impero ittita"],"Carthaginian Empire":["Imperio cartaginés","Karthagisches Reich","Empire carthaginois","Império Cartaginês","Impero cartaginese"],"Maurya Empire":["Imperio maurya","Maurya-Reich","Empire maurya","Império Máuria","Impero Maurya"],"Han Empire":["Imperio Han","Han-Reich","Empire Han","Império Han","Impero Han"],"Parthian Empire":["Imperio parto","Partherreich","Empire parthe","Império Parta","Impero partico"],"Kingdom of Aksum":["Reino de Aksum","Aksumitisches Reich","Royaume d’Aksoum","Reino de Axum","Regno di Axum"],"Hunnic Empire":["Imperio huno","Hunnenreich","Empire hunnique","Império Huno","Impero unno"],"Gupta Empire":["Imperio gupta","Gupta-Reich","Empire gupta","Império Gupta","Impero Gupta"],"Byzantine Empire":["Imperio bizantino","Byzantinisches Reich","Empire byzantin","Império Bizantino","Impero bizantino"],"Umayyad Caliphate":["Califato omeya","Kalifat der Umayyaden","Califat omeyyade","Califado Omíada","Califfato omayyade"],"Abbasid Caliphate":["Califato abasí","Kalifat der Abbasiden","Califat abbasside","Califado Abássida","Califfato abbaside"],"Carolingian Empire":["Imperio carolingio","Karolingerreich","Empire carolingien","Império Carolíngio","Impero carolingio"],"Tang Empire":["Imperio Tang","Tang-Reich","Empire Tang","Império Tang","Impero Tang"],"Ghana Empire":["Imperio de Ghana","Ghana-Reich","Empire du Ghana","Império do Gana","Impero del Ghana"],"Toltec Empire":["Imperio tolteca","Toltekenreich","Empire toltèque","Império Tolteca","Impero tolteco"],"Khmer Empire":["Imperio jemer","Khmer-Reich","Empire khmer","Império Khmer","Impero Khmer"],"Holy Roman Empire":["Sacro Imperio Romano Germánico","Heiliges Römisches Reich","Saint-Empire romain germanique","Sacro Império Romano-Germânico","Sacro Romano Impero"],"Mongol Empire":["Imperio mongol","Mongolisches Reich","Empire mongol","Império Mongol","Impero mongolo"],"Mali Empire":["Imperio de Malí","Mali-Reich","Empire du Mali","Império do Mali","Impero del Mali"],"Timurid Empire":["Imperio timúrida","Timuridenreich","Empire timouride","Império Timúrida","Impero timuride"],"Aztec Empire":["Imperio azteca","Aztekenreich","Empire aztèque","Império Asteca","Impero azteco"],"Songhai Empire":["Imperio songhai","Songhai-Reich","Empire songhaï","Império Songai","Impero Songhai"],"Ming Empire":["Imperio Ming","Ming-Reich","Empire Ming","Império Ming","Impero Ming"],"Inca Empire":["Imperio inca","Inkareich","Empire inca","Império Inca","Impero inca"],"Ottoman Empire":["Imperio otomano","Osmanisches Reich","Empire ottoman","Império Otomano","Impero ottomano"],"Mughal Empire":["Imperio mogol","Mogulreich","Empire moghol","Império Mogol","Impero Moghul"],"Qing Empire":["Imperio Qing","Qing-Reich","Empire Qing","Império Qing","Impero Qing"],"Kingdom of Buganda":["Reino de Buganda","Königreich Buganda","Royaume du Buganda","Reino de Buganda","Regno di Buganda"],"Zulu Kingdom":["Reino zulú","Zulureich","Royaume zoulou","Reino Zulu","Regno zulu"],"Russian Empire":["Imperio ruso","Russisches Kaiserreich","Empire russe","Império Russo","Impero russo"],"Austria-Hungary":["Austria-Hungría","Österreich-Ungarn","Autriche-Hongrie","Áustria-Hungria","Austria-Ungheria"],"Soviet Union":["Unión Soviética","Sowjetunion","Union soviétique","União Soviética","Unione Sovietica"]};
+Object.assign(NAMES,{"African Union": ["Unión Africana", "Afrikanische Union", "Union africaine", "União Africana", "Unione africana"], "East African Community": ["Comunidad de África Oriental", "Ostafrikanische Gemeinschaft", "Communauté d’Afrique de l’Est", "Comunidade da África Oriental", "Comunità dell’Africa orientale"], "Mercosur": ["", "", "", "Mercosul", ""], "Arab League": ["Liga Árabe", "Arabische Liga", "Ligue arabe", "Liga Árabe", "Lega araba"], "Nordic countries": ["Países nórdicos", "Nordische Länder", "Pays nordiques", "Países nórdicos", "Paesi nordici"], "Andes": ["", "Anden", "", "", "Ande"], "Berlin": ["Berlín", "", "", "Berlim", "Berlino"], "Shanghai": ["Shanghái", "", "", "Xangai", ""]});
+const ISO={"Zimbabwe":"ZW","Zambia":"ZM","Yemen":"YE","Vietnam":"VN","Venezuela":"VE","Vatican":"VA","Vanuatu":"VU","Uzbekistan":"UZ","Uruguay":"UY","Micronesia":"FM","Marshall Is.":"MH","N. Mariana Is.":"MP","U.S. Virgin Is.":"VI","Guam":"GU","American Samoa":"AS","Puerto Rico":"PR","United States of America":"US","S. Geo. and the Is.":"GS","Br. Indian Ocean Ter.":"IO","Saint Helena":"SH","Pitcairn Is.":"PN","Anguilla":"AI","Falkland Is.":"FK","Cayman Is.":"KY","Bermuda":"BM","British Virgin Is.":"VG","Turks and Caicos Is.":"TC","Montserrat":"MS","Jersey":"JE","Guernsey":"GG","Isle of Man":"IM","United Kingdom":"GB","United Arab Emirates":"AE","Ukraine":"UA","Uganda":"UG","Turkmenistan":"TM","Turkey":"TR","Tunisia":"TN","Trinidad and Tobago":"TT","Tonga":"TO","Togo":"TG","Timor-Leste":"TL","Thailand":"TH","Tanzania":"TZ","Tajikistan":"TJ","Taiwan":"TW","Syria":"SY","Switzerland":"CH","Sweden":"SE","eSwatini":"SZ","Suriname":"SR","S. Sudan":"SS","Sudan":"SD","Sri Lanka":"LK","Spain":"ES","South Korea":"KR","South Africa":"ZA","Somalia":"SO","Solomon Is.":"SB","Slovakia":"SK","Slovenia":"SI","Singapore":"SG","Sierra Leone":"SL","Seychelles":"SC","Serbia":"RS","Senegal":"SN","Saudi Arabia":"SA","S\u00e3o Tom\u00e9 and Principe":"ST","San Marino":"SM","Samoa":"WS","St. Vin. and Gren.":"VC","Saint Lucia":"LC","St. Kitts and Nevis":"KN","Rwanda":"RW","Russia":"RU","Romania":"RO","Qatar":"QA","Portugal":"PT","Poland":"PL","Philippines":"PH","Peru":"PE","Paraguay":"PY","Papua New Guinea":"PG","Panama":"PA","Palau":"PW","Pakistan":"PK","Oman":"OM","Norway":"NO","North Korea":"KP","Nigeria":"NG","Niger":"NE","Nicaragua":"NI","New Zealand":"NZ","Niue":"NU","Cook Is.":"CK","Netherlands":"NL","Aruba":"AW","Cura\u00e7ao":"CW","Nepal":"NP","Nauru":"NR","Namibia":"NA","Mozambique":"MZ","Morocco":"MA","W. Sahara":"EH","Montenegro":"ME","Mongolia":"MN","Moldova":"MD","Monaco":"MC","Mexico":"MX","Mauritius":"MU","Mauritania":"MR","Malta":"MT","Mali":"ML","Maldives":"MV","Malaysia":"MY","Malawi":"MW","Madagascar":"MG","Macedonia":"MK","Luxembourg":"LU","Lithuania":"LT","Liechtenstein":"LI","Libya":"LY","Liberia":"LR","Lesotho":"LS","Lebanon":"LB","Latvia":"LV","Laos":"LA","Kyrgyzstan":"KG","Kuwait":"KW","Kiribati":"KI","Kenya":"KE","Kazakhstan":"KZ","Jordan":"JO","Japan":"JP","Jamaica":"JM","Italy":"IT","Israel":"IL","Palestine":"PS","Ireland":"IE","Iraq":"IQ","Iran":"IR","Indonesia":"ID","India":"IN","Iceland":"IS","Hungary":"HU","Honduras":"HN","Haiti":"HT","Guyana":"GY","Guinea-Bissau":"GW","Guinea":"GN","Guatemala":"GT","Grenada":"GD","Greece":"GR","Ghana":"GH","Germany":"DE","Georgia":"GE","Gambia":"GM","Gabon":"GA","France":"FR","St. Pierre and Miquelon":"PM","Wallis and Futuna Is.":"WF","St-Martin":"MF","St-Barth\u00e9lemy":"BL","Fr. Polynesia":"PF","New Caledonia":"NC","Fr. S. Antarctic Lands":"TF","\u00c5land":"AX","Finland":"FI","Fiji":"FJ","Ethiopia":"ET","Estonia":"EE","Eritrea":"ER","Eq. Guinea":"GQ","El Salvador":"SV","Egypt":"EG","Ecuador":"EC","Dominican Rep.":"DO","Dominica":"DM","Djibouti":"DJ","Greenland":"GL","Faeroe Is.":"FO","Denmark":"DK","Czechia":"CZ","Cyprus":"CY","Cuba":"CU","Croatia":"HR","C\u00f4te d'Ivoire":"CI","Costa Rica":"CR","Dem. Rep. Congo":"CD","Congo":"CG","Comoros":"KM","Colombia":"CO","China":"CN","Macao":"MO","Hong Kong":"HK","Chile":"CL","Chad":"TD","Central African Rep.":"CF","Cabo Verde":"CV","Canada":"CA","Cameroon":"CM","Cambodia":"KH","Myanmar":"MM","Burundi":"BI","Burkina Faso":"BF","Bulgaria":"BG","Brunei":"BN","Brazil":"BR","Botswana":"BW","Bosnia and Herz.":"BA","Bolivia":"BO","Bhutan":"BT","Benin":"BJ","Belize":"BZ","Belgium":"BE","Belarus":"BY","Barbados":"BB","Bangladesh":"BD","Bahrain":"BH","Bahamas":"BS","Azerbaijan":"AZ","Austria":"AT","Australia":"AU","Heard I. and McDonald Is.":"HM","Norfolk Island":"NF","Ashmore and Cartier Is.":"AU","Armenia":"AM","Argentina":"AR","Antigua and Barb.":"AG","Angola":"AO","Andorra":"AD","Algeria":"DZ","Albania":"AL","Afghanistan":"AF","Antarctica":"AQ","Sint Maarten":"SX","Kosovo":"XK"};
+const LANGS=[['en','English'],['es','Español'],['de','Deutsch'],['fr','Français'],['pt','Português'],['it','Italiano']];
+const LI={es:0,de:1,fr:2,pt:3,it:4},LOC={en:'en-US',es:'es-ES',de:'de-DE',fr:'fr-FR',pt:'pt-BR',it:'it-IT'};
+let lang=(()=>{let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('rsm-lang')}catch(_){}
+  if(!l)for(const x of (navigator.languages||[navigator.language||'en'])){const c=String(x).slice(0,2).toLowerCase();if(LI[c]!=null||c==='en'){l=c;break}}
+  return LI[l]!=null?l:'en'})();
+const tr=(str,v)=>{let r=(I18N[lang]&&I18N[lang][str])||str;if(v)for(const k in v)r=r.split('{'+k+'}').join(v[k]);return r};
+let regionNames=null;const mkRN=()=>{regionNames=null;if(lang==='en')return;try{regionNames=new Intl.DisplayNames([LOC[lang]],{type:'region'})}catch(_){}};mkRN();
+function dname(it){
+  if(lang==='en')return EN_NAMES[it.name]||it.name;
+  if(it.group==='Country'&&ISO[it.name]&&regionNames){try{const n=regionNames.of(ISO[it.name]);if(n&&n!==ISO[it.name])return n}catch(_){}}
+  const r=NAMES[it.name];if(r&&r[LI[lang]])return r[LI[lang]];
+  if(it.group==='Lake'&&/^Lake /.test(it.name)&&lang!=='de')return {es:'Lago ',fr:'Lac ',pt:'Lago ',it:'Lago '}[lang]+it.name.slice(5);
+  return it.name;
+}
+const YR={es:['hacia ','a. C.','d. C.'],de:['um ','v. Chr.','n. Chr.'],fr:['vers ','av. J.-C.','apr. J.-C.'],pt:['por volta de ','a.C.','d.C.'],it:['intorno al ','a.C.','d.C.']};
+function yr(y){const m=String(y).match(/^(around )?(\d+) (BC|AD)$/);if(!m||lang==='en')return y;const Y=YR[lang];return (m[1]?Y[0]:'')+m[2]+' '+(m[3]==='BC'?Y[1]:Y[2])}
+function tk(k){const g=String(k).match(/^Group of (\d+) countries$/);if(g)return tr('Group of {n} countries',{n:g[1]});const m=String(k).match(/^Empire · (.*)$/);return m?tr('Empire · {y}',{y:yr(m[1])}):tr(k)}
+function dd(it){return it.year?tr('Borders around {y}, from the historical-basemaps project. Historical borders are approximate.',{y:yr(it.year.replace(/^around /,''))}):it.d?tr(it.d):''}
+const fold=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const nf1=n=>n.toLocaleString(LOC[lang],{minimumFractionDigits:1,maximumFractionDigits:1});
+const COLORS=['#e4572e','#2a9d8f','#7b2cbf','#f3a712','#3a86ff','#d81159','#43aa8b','#ff7f11'];
+const EU=['Austria','Belgium','Bulgaria','Croatia','Cyprus','Czechia','Denmark','Estonia','Finland','France','Germany','Greece','Hungary','Ireland','Italy','Latvia','Lithuania','Luxembourg','Malta','Netherlands','Poland','Portugal','Romania','Slovakia','Slovenia','Spain','Sweden'];
+const PRESETS=[
+ {t:'countries',g:'Classics',n:'Greenland vs Africa',go:[['Country','Greenland',[22,3]]]},
+ {t:'countries',g:'Classics',n:'Russia on the equator',go:[['Country','Russia',[40,0]]]},
+ {t:'countries',g:'Classics',n:'Canada at the equator',go:[['Country','Canada',[-60,2]]]},
+ {t:'countries',g:'Classics',n:'Alaska over the USA',go:[['Country','United States of America',null],['Nature','Alaska',[-100,39]]]},
+ {t:'countries',g:'Classics',n:'Africa vs USA, China & India',go:[['Continent','Africa',null],['Country','United States of America',[0,21]],['Country','China',[31,9]],['Country','India',[24,-15]]]},
+ {t:'countries',g:'Surprising',n:'Indonesia over Europe',go:[['Country','Indonesia',[10,50]]]},
+ {t:'countries',g:'Surprising',n:'Australia over Europe',go:[['Country','Australia',[16,50]]]},
+ {t:'countries',g:'Surprising',n:'Brazil over Europe',go:[['Country','Brazil',[14,50]]]},
+ {t:'countries',g:'Surprising',n:'Mexico over Europe',go:[['Country','Mexico',[12,49]]]},
+ {t:'countries',g:'Surprising',n:'DR Congo over Western Europe',go:[['Country','Dem. Rep. Congo',[6,48]]]},
+ {t:'countries',g:'Surprising',n:'Kazakhstan over Western Europe',go:[['Country','Kazakhstan',[5,48]]]},
+ {t:'countries',g:'Surprising',n:'Chile laid across Europe',go:[['Country','Chile',[14,52]]]},
+ {t:'countries',g:'Surprising',n:'Japan over Europe',go:[['Country','Japan',[9,48]]]},
+ {t:'countries',g:'Continents & groups',n:'Antarctica at the equator',go:[['Continent','Antarctica',[20,0]]]},
+ {t:'countries',g:'Continents & groups',n:'Europe over Africa',go:[['Continent','Europe',[20,2]]]},
+ {t:'countries',g:'Continents & groups',n:'EU vs USA',go:[['Country','United States of America',null],['Union','European Union',[-98,40]]]},
+ {t:'countries',g:'Continents & groups',n:'ASEAN vs the EU',go:[['Union','European Union',null],['Union','ASEAN',[14,50]]]},
+ {t:'countries',g:'Continents & groups',n:'East African Community over Europe',go:[['Union','East African Community',[12,50]]]},
+ {t:'cities',g:'City vs city',n:'Tokyo vs London',go:[['City','London',null],['City','Tokyo',[-0.12,51.5]]],zoom:true},
+ {t:'cities',g:'City vs city',n:'Lagos vs London',go:[['City','London',null],['City','Lagos',[-0.12,51.5]]],zoom:true},
+ {t:'cities',g:'City vs city',n:'Mexico City vs Paris',go:[['City','Paris',null],['City','Mexico City',[2.35,48.85]]],zoom:true},
+ {t:'cities',g:'City vs city',n:'Beijing vs New York',go:[['City','New York',null],['City','Beijing',[-74,40.7]]],zoom:true},
+ {t:'cities',g:'City vs city',n:'Los Angeles vs Vienna',go:[['City','Vienna',null],['City','Los Angeles',[16.37,48.2]]],zoom:true},
+ {t:'cities',g:'City vs city',n:'Kampala vs Vienna',go:[['City','Vienna',null],['City','Kampala',[16.37,48.2]]],zoom:true},
+ {t:'cities',g:'City vs city',n:'Moscow vs Berlin',go:[['City','Berlin',null],['City','Moscow',[13.4,52.52]]],zoom:true},
+ {t:'cities',g:'City vs country',n:'Tokyo vs Luxembourg',go:[['Country','Luxembourg',null],['City','Tokyo',[6.13,49.7]]],zoom:true},
+ {t:'cities',g:'City vs country',n:'Shanghai vs Singapore',go:[['Country','Singapore',null],['City','Shanghai',[103.82,1.35]]],zoom:true},
+ {t:'cities',g:'City vs country',n:'New York vs Rwanda',go:[['Country','Rwanda',null],['City','New York',[29.9,-1.95]]],zoom:true},
+ {t:'nature',g:'Forests & deserts',n:'Amazon rainforest over Europe',go:[['Nature','Amazon Basin',[12,50]]]},
+ {t:'nature',g:'Forests & deserts',n:'Congo Basin over Europe',go:[['Nature','Congo Basin',[12,50]]]},
+ {t:'nature',g:'Forests & deserts',n:'Sahara over the USA',go:[['Country','United States of America',null],['Nature','Sahara',[-98,39]]]},
+ {t:'nature',g:'Forests & deserts',n:'Sahara vs Australia',go:[['Country','Australia',null],['Nature','Sahara',[134,-25]]]},
+ {t:'nature',g:'Mountains',n:'Himalayas across Europe',go:[['Nature','Himalayas',[12,47]]]},
+ {t:'nature',g:'Mountains',n:'The Andes over Europe',go:[['Nature','Andes',[12,47]]]},
+ {t:'nature',g:'Rivers & lakes',n:'The Nile across the USA',go:[['River','Nile',[-96,38]]]},
+ {t:'nature',g:'Rivers & lakes',n:'Amazon river across Australia',go:[['River','Amazon',[134,-25]]]},
+ {t:'nature',g:'Rivers & lakes',n:'Mississippi vs Danube',go:[['River','Danube',null],['River','Mississippi',[16,47]]]},
+ {t:'nature',g:'Rivers & lakes',n:'Lake Victoria over Ireland',go:[['Country','Ireland',null],['Lake','Lake Victoria',[-8,53.3]]],zoom:true},
+ {t:'history',g:'Built by people',n:'The Great Wall across the USA',go:[['Wonder','Great Wall of China',[-98,39]]]},
+ {t:'history',g:'Built by people',n:'Trans-Siberian Railway across the USA',go:[['Wonder','Trans-Siberian Railway',[-98,39]]]},
+ {t:'history',g:'Built by people',n:'Route 66 across Europe',go:[['Wonder','Route 66',[12,49]]]},
+ {t:'history',g:'Built by people',n:'Great Barrier Reef over Italy',go:[['Country','Italy',null],['Wonder','Great Barrier Reef',[12.6,42.6]]]},
+ {t:'history',g:'Built by people',n:'Grand Canyon across England',go:[['Wonder','Grand Canyon',[-1.6,52.6]]]},
+ {t:'space',g:'Moons & planets',n:'Ganymede vs Mercury',go:[['Space','Ganymede',[-60,5]],['Space','Mercury',[40,5]]]},
+ {t:'space',g:'Moons & planets',n:'Titan over Russia',go:[['Space','Titan',[95,62]]]},
+ {t:'space',g:'Moons & planets',n:'Enceladus over Great Britain',go:[['Nature','Great Britain',null],['Space','Enceladus',[-2,54]]]},
+ {t:'space',g:'Moons & planets',n:'Gale Crater over London',go:[['City','London',null],['Space','Gale Crater',[-0.12,51.5]]],zoom:true},
+ {t:'history',g:'Ancient world',n:'Roman Empire over the USA',go:[['Country','United States of America',null],['Empire','Roman Empire',[-97,39]]]},
+ {t:'history',g:'Ancient world',n:'Alexander’s empire over Europe',go:[['Empire','Empire of Alexander the Great',[14,50]]]},
+ {t:'history',g:'Ancient world',n:'Persian Empire vs the EU',go:[['Union','European Union',null],['Empire','Achaemenid Persian Empire',[14,50]]]},
+ {t:'history',g:'Ancient world',n:'Han China vs Roman Empire',go:[['Empire','Roman Empire',null],['Empire','Han Empire',[14,42]]]},
+ {t:'history',g:'Ancient world',n:'Ancient Egypt over Germany',go:[['Country','Germany',null],['Empire','Ancient Egypt',[10.4,51]]]},
+ {t:'history',g:'Middle Ages',n:'Mongol Empire vs Africa',go:[['Nature','Africa',null],['Empire','Mongol Empire',[20,5]]]},
+ {t:'history',g:'Middle Ages',n:'Mongol Empire vs Roman Empire',go:[['Empire','Mongol Empire',null],['Empire','Roman Empire',null]]},
+ {t:'history',g:'Middle Ages',n:'Byzantine Empire then, Turkey now',go:[['Empire','Byzantine Empire',null],['Country','Turkey',null]]},
+ {t:'history',g:'Middle Ages',n:'Holy Roman Empire vs Germany',go:[['Empire','Holy Roman Empire',null],['Country','Germany',null]]},
+ {t:'history',g:'Africa & the Americas',n:'Inca Empire across Europe',go:[['Empire','Inca Empire',[12,47]]]},
+ {t:'history',g:'Africa & the Americas',n:'Aztec Empire over Austria',go:[['Country','Austria',null],['Empire','Aztec Empire',[13.5,47.6]]]},
+ {t:'history',g:'Africa & the Americas',n:'Mali Empire over Western Europe',go:[['Empire','Mali Empire',[2,47]]]},
+ {t:'history',g:'Africa & the Americas',n:'Kingdom of Buganda vs Uganda',go:[['Country','Uganda',null],['Empire','Kingdom of Buganda',null]]},
+ {t:'history',g:'Modern empires',n:'Austria-Hungary vs Austria today',go:[['Empire','Austria-Hungary',null],['Country','Austria',null]]},
+ {t:'history',g:'Modern empires',n:'Ottoman Empire over the USA',go:[['Empire','Ottoman Empire',[-98,39]]]},
+ {t:'history',g:'Modern empires',n:'Russian Empire at the equator',go:[['Empire','Russian Empire',[40,0]]]},
+ {t:'history',g:'Modern empires',n:'Soviet Union vs Russia today',go:[['Empire','Soviet Union',null],['Country','Russia',null]]},
+ {t:'space',g:'Mars',n:'Olympus Mons over France',go:[['Country','France',null],['Space','Olympus Mons',[2.5,46.6]]]},
+ {t:'space',g:'Mars',n:'Valles Marineris across the USA',go:[['Space','Valles Marineris',[-98,39]]]},
+ {t:'space',g:'Mars',n:'Hellas Basin over Europe',go:[['Space','Hellas Basin',[12,50]]]},
+ {t:'space',g:'Mars',n:'Mars over Russia',go:[['Space','Mars',[95,62]]]},
+ {t:'space',g:'Mars',n:'Phobos over Paris',go:[['Space','Phobos',[2.35,48.85]]],zoom:true},
+ {t:'space',g:'Jupiter & beyond',n:'Great Red Spot vs Earth',go:[['Space','Great Red Spot',[20,8]]]},
+ {t:'space',g:'Jupiter & beyond',n:'Europa over the USA',go:[['Space','Europa',[-98,39]]]},
+ {t:'space',g:'Jupiter & beyond',n:'Pluto over Europe',go:[['Space','Pluto',[15,50]]]},
+ {t:'space',g:'Jupiter & beyond',n:'Pluto’s heart over Western Europe',go:[['Space','Sputnik Planitia',[5,47]]]},
+ {t:'space',g:'Jupiter & beyond',n:'Ceres over Spain',go:[['Country','Spain',null],['Space','Ceres',[-3.7,40.2]]]},
+ {t:'space',g:'Jupiter & beyond',n:'Loki Patera over Austria',go:[['Country','Austria',null],['Space','Loki Patera',[13.5,47.6]]],zoom:true},
+ {t:'space',g:'Moon & Mercury',n:'The Moon over Australia',go:[['Space','The Moon',[134,-25]]]},
+ {t:'space',g:'Moon & Mercury',n:'Tycho crater over London',go:[['City','London',null],['Space','Tycho',[-0.12,51.5]]],zoom:true},
+ {t:'space',g:'Moon & Mercury',n:'Caloris Basin over India',go:[['Space','Caloris Basin',[78,22]]]},
+];
+/* Space features, drawn on Earth at their true size */
+const CUSTOM=[
+ /* space: NASA / standard planetary figures */
+ {c:'Space',w:'Olympus Mons',n:'Olympus Mons',k:'Mars · tallest volcano in the solar system',s:['circle',600],d:'About 600 km across and nearly 22 km high: about 2.5× as tall as Everest.'},
+ {c:'Space',w:'Great Red Spot',n:'Great Red Spot',k:'Jupiter · giant storm',s:['ellipse',16000,12900],d:'About 16,000 km across, wider than the whole Earth (12,742 km). It has been shrinking for over a century.'},
+ {c:'Space',w:'Valles Marineris',n:'Valles Marineris',k:'Mars · canyon system',s:['ellipse',4000,200],d:'More than 4,000 km long and up to 7 km deep.'},
+ {c:'Space',w:'Hellas Planitia',n:'Hellas Basin',k:'Mars · impact crater',s:['circle',2300],d:'About 2,300 km across, one of the largest craters in the solar system.'},
+ {c:'Space',w:'Moon',n:'The Moon',k:'Earth’s moon · its face as we see it',s:['circle',3474],d:'3,474 km in diameter.'},
+ {c:'Space',w:'Mars',n:'Mars',k:'Planet · its face as seen from space',s:['circle',6779],d:'6,779 km in diameter, about half as wide as Earth.'},
+ {c:'Space',w:'Pluto',n:'Pluto',k:'Dwarf planet',s:['circle',2377],d:'2,377 km in diameter, smaller than our Moon.'},
+ {c:'Space',w:'Sputnik Planitia',n:'Sputnik Planitia',k:'Pluto · the left half of its “heart”',s:['ellipse',1050,800],d:'An icy plain about 1,050 × 800 km.'},
+ {c:'Space',w:'Europa (moon)',n:'Europa',k:'Jupiter’s icy moon',s:['circle',3122],d:'3,122 km across, a little smaller than our Moon.'},
+ {c:'Space',w:'Ceres (dwarf planet)',n:'Ceres',k:'Dwarf planet in the asteroid belt',s:['circle',940],d:'About 940 km across.'},
+ {c:'Space',w:'Caloris Planitia',n:'Caloris Basin',k:'Mercury · impact crater',s:['circle',1550],d:'About 1,550 km across.'},
+ {c:'Space',w:'Loki Patera',n:'Loki Patera',k:'Io · lava lake',s:['circle',200],d:'A lava lake about 200 km across on Jupiter’s volcanic moon Io.'},
+ {c:'Space',w:'Tycho (lunar crater)',n:'Tycho',k:'Moon · crater',s:['circle',85],d:'A bright crater about 85 km across.'},
+ {c:'Space',w:'Phobos (moon)',n:'Phobos',k:'Mars’ moon',s:['circle',22],d:'A tiny moon only about 22 km across.'},
+ {c:'Space',w:'Mercury (planet)',n:'Mercury',k:'Planet · its face as seen from space',s:['circle',4879],d:'4,879 km in diameter, the smallest planet.'},
+ {c:'Space',w:'Ganymede (moon)',n:'Ganymede',k:'Jupiter’s largest moon',s:['circle',5268],d:'5,268 km across, the largest moon in the solar system and wider than Mercury.'},
+ {c:'Space',w:'Titan (moon)',n:'Titan',k:'Saturn’s largest moon',s:['circle',5150],d:'5,150 km across, with a thick atmosphere and lakes of methane.'},
+ {c:'Space',w:'Io (moon)',n:'Io',k:'Jupiter’s volcanic moon',s:['circle',3643],d:'3,643 km across, the most volcanic place in the solar system.'},
+ {c:'Space',w:'Enceladus',n:'Enceladus',k:'Saturn’s icy moon',s:['circle',504],d:'About 504 km across, with water jets shooting out of its south pole.'},
+ {c:'Space',w:'4 Vesta',n:'Vesta',k:'Asteroid',s:['circle',525],d:'About 525 km across, one of the largest asteroids.'},
+ {c:'Space',w:'Mare Imbrium',n:'Mare Imbrium',k:'Moon · lava plain',s:['circle',1145],d:'A dark lava plain about 1,145 km across, easy to see with the naked eye.'},
+ {c:'Space',w:'Gale (crater)',n:'Gale Crater',k:'Mars · crater',s:['circle',154],d:'About 154 km across, where NASA’s Curiosity rover landed in 2012.'},
+];
+const TABS=[
+ {id:'countries',n:'Countries',h:'How big is it really?',p:'Flat maps stretch everything near the poles. Tap a country on the map or pick one here, then drag it around.',subs:[['countries','Countries'],['continents','Continents'],['groups','Groups']]},
+ {id:'cities',n:'Cities',h:'Cities at their real size',p:'{n} cities, measured by their built-up area: the land actually covered by the city. Put them on top of each other or on a country.',subs:[['all','All cities'],['Africa','Africa'],['Asia','Asia'],['Europe','Europe'],['Americas','Americas'],['Oceania','Oceania']]},
+ {id:'nature',n:'Nature',h:'Nature at its real size',p:'Rainforests, deserts, mountains, rivers and lakes. Lay them over your own country to feel how big they are.',subs:[['rivers','Rivers'],['lakes','Lakes'],['deserts','Deserts & ice'],['mountains','Mountains & plateaus'],['forests','Rainforests & basins'],['islands','Islands & peninsulas'],['plains','Plains & regions']]},
+ {id:'history',n:'History',h:'Empires through time',p:'The borders of great empires at a moment in their history, next to today’s world. Historical borders are approximate.',subs:[['ancient','Ancient'],['middle','Middle Ages'],['early','Early modern'],['modern','Modern'],['built','Built by people']]},
+ {id:'space',n:'Space',h:'Space, at true size',p:'Real features from planets and moons, laid on Earth at their real size.',subs:[['mars','Mars'],['moon','Moon & Mercury'],['outer','Jupiter, Saturn & beyond']]},
+];
+const ICON={countries:'<path d="M5 21V4h11l-2 4 2 4H5"/>',cities:'<path d="M3 21h18M5 21V10l5-3v14M10 21V4l9 4v13M13 10h3M13 14h3M13 18h3"/>',nature:'<path d="M2.5 19 9 8.5l4 6 2.5-3.5L21.5 19Z"/>',history:'<path d="M3 9.5 12 4l9 5.5M5.5 10v8M10 10v8M14 10v8M18.5 10v8M3 20.5h18"/>',space:'<circle cx="12" cy="12" r="5.5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.6" transform="rotate(-22 12 12)"/>'};
+const NAT={Desert:'deserts',Tundra:'deserts',Mountains:'mountains',Plateau:'mountains',Basin:'forests',Island:'islands',Peninsula:'islands',Plain:'plains',Region:'plains'};
+const SP_M=['Olympus Mons','Valles Marineris','Hellas Basin','Mars','Phobos','Gale Crater'],SP_L=['The Moon','Tycho','Mare Imbrium','Mercury','Caloris Basin'];
+function yearNum(y){const m=String(y||'').match(/(\d+)\s*(BC|AD)?/);return m?(m[2]==='BC'?-m[1]:+m[1]):0}
+function cls(it){
+  if(it._c)return it._c;let c;
+  switch(it.group){
+    case'Country':c=['countries','countries'];break;case'Continent':c=['countries','continents'];break;case'Union':c=['countries','groups'];break;
+    case'City':c=['cities',it.ct||'Asia'];break;case'River':c=['nature','rivers'];break;case'Lake':c=['nature','lakes'];break;
+    case'Nature':c=['nature',NAT[it.rk]||'plains'];break;case'Wonder':c=['history','built'];break;
+    case'Empire':{const y=yearNum(it.year);c=['history',y<500?'ancient':y<1500?'middle':y<1800?'early':'modern'];break}
+    case'Space':c=['space',SP_M.includes(it.name)?'mars':SP_L.includes(it.name)?'moon':'outer'];break;
+    default:c=['countries','countries'];
+  }
+  return it._c=c;
+}
+/* famous structures and wonders, on their real route (simplified) with their official size */
+const WONDERS=[
+ {n:'Great Wall of China',w:'Great Wall of China',k:'Wonder · Ming-era wall, route simplified',len:8850,d:'The Ming-era wall is about 8,850 km long including trenches and natural barriers; all walls from every dynasty add up to about 21,000 km. The line shows a simplified route.',
+  line:[[98.22,39.8],[100.45,38.93],[102.64,37.93],[104.2,37.5],[106.2,38.5],[107.6,37.9],[109.7,38.3],[110.5,39.0],[111.5,39.4],[113.3,40.1],[114.9,40.8],[116.0,40.36],[116.56,40.43],[117.15,40.69],[118.4,40.3],[119.75,40.0]]},
+ {n:'Trans-Siberian Railway',w:'Trans-Siberian Railway',k:'Railway · Moscow to Vladivostok',len:9289,d:'9,289 km, the longest railway line in the world.',
+  line:[[37.6,55.75],[39.9,57.6],[49.7,58.6],[56.25,58.0],[60.6,56.84],[65.5,57.15],[73.37,54.98],[82.92,55.03],[92.87,56.01],[104.3,52.29],[107.6,51.83],[113.5,52.03],[123.9,53.98],[127.5,50.27],[135.07,48.48],[131.89,43.12]]},
+ {n:'Route 66',w:'U.S. Route 66',k:'Road · Chicago to Santa Monica',len:3940,d:'About 3,940 km (2,448 miles) across eight US states.',
+  line:[[-87.63,41.88],[-90.2,38.63],[-93.29,37.21],[-95.99,36.15],[-97.52,35.47],[-101.83,35.22],[-106.65,35.08],[-108.74,35.53],[-111.65,35.2],[-114.05,35.19],[-117.02,34.9],[-118.49,34.01]]},
+ {n:'Grand Canyon',w:'Grand Canyon',k:'Wonder · canyon',len:446,d:'About 446 km long and up to 1.8 km deep.',
+  line:[[-111.6,36.87],[-111.84,36.2],[-112.1,36.1],[-112.6,36.35],[-113.2,36.2],[-113.6,36.0],[-113.96,36.1]]},
+ {n:'Suez Canal',w:'Suez Canal',k:'Canal · Mediterranean to Red Sea',len:193,d:'About 193 km long.',
+  line:[[32.31,31.27],[32.33,30.6],[32.35,30.3],[32.55,30.0],[32.57,29.93]]},
+ {n:'Panama Canal',w:'Panama Canal',k:'Canal · Atlantic to Pacific',len:82,d:'About 82 km long.',
+  line:[[-79.92,9.36],[-79.85,9.27],[-79.71,9.12],[-79.62,9.02],[-79.55,8.93]]},
+ {n:'Great Barrier Reef',w:'Great Barrier Reef',k:'Wonder · coral reef, outline approximate',area:344400,d:'The marine park covers about 344,400 km² along 2,300 km of coast. The outline is approximate.',
+  poly:[[142.6,-10.8],[143.5,-10.0],[144.5,-12.5],[146.0,-15.5],[147.5,-17.5],[149.5,-19.5],[152.0,-21.0],[153.3,-23.5],[152.5,-24.5],[151.5,-24.0],[149.5,-22.0],[148.0,-20.0],[146.3,-18.0],[145.4,-16.0],[144.3,-14.0],[143.3,-12.0],[142.6,-10.8]]}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n>=1e6?(n/1e6).toLocaleString(LOC[lang],{maximumFractionDigits:2})+' '+tr('million'):Math.round(n).toLocaleString(LOC[lang]);
+const fmtPop=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M people':Math.round(n/1e3)+'k people';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const wrap=l=>((l+540)%360)-180;
+const isLine=f=>/LineString/.test(f.geometry.type);
+const RIVER_KM={'Nile':6650,'Amazon':6400,'Yangtze':6300,'Yellow River':5464,'Paraná':4880,'Mekong':4909,'Congo':4700,'Lena':4294,'Irtysh':4248,'Niger':4180,'Missouri':3767,'Mississippi':3730,'Ob':3650,'Volga':3531,'Yenisey':3487,'Madeira':3250,'Indus':3180,'Yukon':3185,'Rio Grande':3051,'Brahmaputra':2900,'Danube':2850,'Amur':2824,'Euphrates':2800,'Zambezi':2574,'Ganges':2525,'Murray':2508,'Colorado':2330,'Dnieper':2201,'Orinoco':2140,'Tigris':1850,'Mackenzie':1738,'Blue Nile':1450,'Rhine':1233,'St. Lawrence':1197,'Elbe':1094,'Thames':346};
+
+/* true-size shapes built around 0°,0°: distances in km are exact on the sphere */
+const AEQ=d3.geoAzimuthalEquidistant().scale(R_KM).translate([0,0]).clipAngle(null);
+function shapeFeature(sh){
+  const [type,a,b]=sh,pt=(x,y)=>AEQ.invert([x,-y]);let ring;
+  if(type==='circle'||type==='ellipse'){const rx=a/2,ry=(type==='circle'?a:b)/2;ring=d3.range(0,361,3).map(t=>{t*=Math.PI/180;return pt(rx*Math.cos(t),ry*Math.sin(t))})}
+  else if(type==='area'||type==='rect'){
+    const w=type==='area'?Math.sqrt(a):a,h=type==='area'?Math.sqrt(a):b,n=24,P=[];
+    for(let i=0;i<n;i++)P.push([-w/2+w*i/n,h/2]);for(let i=0;i<n;i++)P.push([w/2,h/2-h*i/n]);
+    for(let i=0;i<n;i++)P.push([w/2-w*i/n,-h/2]);for(let i=0;i<n;i++)P.push([-w/2,-h/2+h*i/n]);
+    P.push(P[0]);ring=P.map(([x,y])=>pt(x,y));
+  }else if(type==='line'){
+    const ang=(b||0)*Math.PI/180,dx=Math.cos(ang)*a/2,dy=Math.sin(ang)*a/2;
+    return{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:d3.range(0,41).map(i=>pt(-dx+2*dx*i/40,-dy+2*dy*i/40))}};
+  }
+  let f={type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[ring]}};
+  if(d3.geoArea(f)>2*Math.PI)f.geometry.coordinates=[ring.slice().reverse()];
+  return f;
+}
+/* every selectable thing: {f, name, kind, group, alt, area | length, pop} */
+let items=[];
+function makeItem(f,kind,group,extra={}){
+  const line=isLine(f);
+  const name=f.properties.name,official=line?RIVER_KM[name]:0;
+  return{f,name,kind,group,alt:(f.properties.alt||'').toLowerCase(),line,approx:line&&!official,
+    size:line?(official||d3.geoLength(f)*R_KM):d3.geoArea(f)*R_KM*R_KM,...extra};
+}
+const metric=it=>it.custom&&it.s[0]==='line'?`≈ ${fmt(it.size)} ${tr('km long')}`:it.custom?`${it.c==='Space'?'':'≈ '}${fmt(it.size)} km²`:it.line?`${it.approx?'≈ ':''}${fmt(it.size)} ${tr('km long')}`:`${fmt(it.size)} km²`;
+const tag=it=>tk(it.kind);
+
+const stage=$('#stage'),svg=d3.select('#map');
+const gz=svg.append('g');
+const ocean=gz.append('rect').attr('class','ocean');
+const grat=gz.append('path').attr('class','grat');
+const eq=gz.append('path').attr('class','eq');
+const gBase=gz.append('g').attr('class','base');
+const fastLand=gz.append('path').attr('class','fast').attr('hidden',true);
+const gOv=gz.append('g').attr('class','ov');
+const gLbl=gz.append('g');
+const eqLbl=gz.append('text').attr('class','eqlbl');
+const merc=d3.geoMercator(),globe=d3.geoOrthographic().clipAngle(90).precision(.3);
+let proj=merc,mode='flat',flatRot=[0,0,0],globeRot=[0,-20,0];
+const path=d3.geoPath(merc);
+const sphere=gz.insert('path','.grat').attr('class','sphere').attr('hidden',true);
+const isDefault=()=>flatRot[0]===0&&flatRot[1]===0;
+/* latitude in the flat map's own frame: that is what drives the distortion */
+const frameLat=ll=>d3.geoRotation(flatRot)(ll)[1];
+const frameLine=(rot,lat=0)=>{const r=d3.geoRotation(rot);return{type:'LineString',coordinates:d3.range(-180,181,2).map(x=>r.invert([x,lat]))}};
+let W=0,H=0,K=1,countries=[],active=[],colorIx=0;
+
+/* move a shape over the globe, so the map redraws it with its real distortion */
+function mapGeom(g,fn){
+  const ring=r=>r.map(fn);
+  switch(g.type){
+    case'Polygon':return{type:g.type,coordinates:g.coordinates.map(ring)};
+    case'MultiPolygon':return{type:g.type,coordinates:g.coordinates.map(p=>p.map(ring))};
+    case'LineString':return{type:g.type,coordinates:ring(g.coordinates)};
+    case'MultiLineString':return{type:g.type,coordinates:g.coordinates.map(ring)};
+  }
+  return g;
+}
+function anchorOf(f){
+  /* centre of the biggest piece, so France or the USA don't anchor somewhere in the ocean */
+  if(f.geometry.type!=='MultiPolygon')return d3.geoCentroid(f);
+  let best=null,ba=-1;
+  for(const p of f.geometry.coordinates){const ft={type:'Polygon',coordinates:p},a=d3.geoArea(ft);if(a>ba){ba=a;best=ft}}
+  return d3.geoCentroid(best);
+}
+function viewCenter(){const {w,h}=viewBox(),t=d3.zoomTransform(svg.node()),p=proj.invert(t.invert([w/2,h/2]));return p&&!isNaN(p[0])?[wrap(p[0]),clamp(p[1],-70,75)]:[10,48]}
+function placed(a){const r=d3.geoRotation([-a.cur[0],-a.cur[1]]);return{type:'Feature',geometry:mapGeom(a.local,p=>r.invert(p))}}
+/* how much the map exaggerates: areas by sec²(lat), lengths by sec(lat) */
+const distortion=(ll,line)=>{const lat=frameLat(ll);const s=1/Math.cos(Math.min(89,Math.abs(lat))*Math.PI/180);return line?s:s*s};
+
+function viewBox(){return W>=620?{x:0,y:0,w:W-(pc?88:384),h:H}:{x:0,y:0,w:W,h:H*0.56}}
+function freeBox(){return W>=620?viewBox():{x:0,y:0,w:W,h:Math.max(120,H-(panel?panel.offsetHeight:H*.46))}}
+function fit(){
+  W=stage.clientWidth;H=stage.clientHeight;const v=viewBox();
+  if(mode==='globe'){
+    proj=globe;path.projection(globe);
+    const gv=W<620?{x:0,y:0,w:W,h:H-40-64}:v;
+    globe.rotate(globeRot).fitExtent([[gv.x+16,gv.y+16],[gv.x+gv.w-16,gv.y+gv.h-16]],{type:'Sphere'});
+  }else{
+    proj=merc;path.projection(merc);merc.rotate(flatRot).center([0,0]);
+    const r=d3.geoRotation(flatRot);
+    if(W>=620){
+      const box=isDefault()?[[-179.9,-57],[179.9,80]]:[[-179.9,-70],[179.9,70]];
+      merc.fitExtent([[8,8],[v.w-8,v.h-8]],{type:'MultiPoint',coordinates:box.map(p=>r.invert(p))});
+    }else{
+      merc.scale(1).translate([0,0]);
+      const s=v.h/(merc(r.invert([0,-42]))[1]-merc(r.invert([0,74]))[1]);
+      merc.scale(s).translate([0,0]);
+      const c=merc(r.invert(isDefault()?[18,16]:[0,0]));
+      merc.translate([W/2-c[0],v.h/2+6-c[1]]);
+    }
+  }
+  redrawAll();
+}
+let spinning=false,land110=null,raf=0;
+function redrawAll(){
+  const flat=mode==='flat';
+  ocean.attr('hidden',flat?null:true).attr('x',-5e4).attr('y',-5e4).attr('width',1e5).attr('height',1e5);
+  sphere.attr('hidden',flat?true:null).attr('d',path({type:'Sphere'}));
+  grat.attr('d',path(d3.geoGraticule().step([30,20]).extentMinor([[-180,-80],[180,80]])()));
+  /* the line with no distortion: the equator, or the new centre line when the map is re-centred */
+  eq.attr('d',path(flat?frameLine(flatRot):frameLine(globeRot)));
+  eqLbl.text(tr(flat&&isDefault()?'Equator':flat?'Centre line: no distortion':'Your new centre line'));
+  const e=flat?proj(d3.geoRotation(flatRot).invert([-175,0])):proj(d3.geoRotation(globeRot).invert([-30,0]));
+  if(e)eqLbl.attr('x',e[0]+4).attr('y',e[1]-5);
+  if(spinning&&land110){gBase.attr('hidden',true);fastLand.attr('hidden',null).attr('d',path(land110))}
+  else{fastLand.attr('hidden',true);gBase.attr('hidden',null);gBase.selectAll('path').attr('d',path)}
+  active.forEach(draw);
+}
+/* zoom & pan */
+const zoom=d3.zoom().scaleExtent([1,900]).on('end',()=>{if(mode==='flat')active.forEach(draw)}).on('zoom',e=>{
+  K=e.transform.k;gz.attr('transform',e.transform);
+  gLbl.selectAll('text').style('font-size',13/K+'px').style('stroke-width',4/K+'px');eqLbl.style('font-size',11/K+'px');
+});
+svg.call(zoom).on('dblclick.zoom',null);
+$('#zin').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.6);
+$('#zout').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.6);
+$('#zreset').onclick=()=>svg.transition().duration(350).call(zoom.transform,d3.zoomIdentity);
+function zoomTo(feature,share=.35){
+  const [[x0,y0],[x1,y1]]=path.bounds(feature),dx=x1-x0,dy=y1-y0;if(!isFinite(dx))return;
+  const {w:vw,h:vh}=freeBox();
+  const k=clamp(share*Math.min(vw/Math.max(dx,.01),vh/Math.max(dy,.01)),1,900);
+  const cx=(x0+x1)/2,cy=(y0+y1)/2;
+  svg.transition().duration(900).call(zoom.transform,d3.zoomIdentity.translate(vw/2,vh/2).scale(k).translate(-cx,-cy));
+}
+
+/* dragging a picked shape */
+const drag=d3.drag().clickDistance(12).container(()=>gz.node()).subject(e=>({x:e.x,y:e.y}))
+ .on('start',function(e,a){a.dragging=true;a.moved=false;a.t0=Date.now();a.p0=[e.x,e.y];const c=proj(a.cur);a.off=[c[0]-e.x,c[1]-e.y];if(mode==='globe')a.off=[0,0];d3.select(this).classed('dragging',true).raise()})
+ .on('drag',(e,a)=>{if(!a.moved){if(Math.hypot(e.x-a.p0[0],e.y-a.p0[1])*K<10)return;a.moved=true;if(tipFor===a)hideTip(true)}const ll=proj.invert([e.x+a.off[0],e.y+a.off[1]]);if(!ll||isNaN(ll[0]))return;if(mode==='flat'&&Math.abs(frameLat(ll))>80)return;a.cur=[wrap(ll[0]),clamp(ll[1],-89,89)];draw(a);updateItem(a)})
+ .on('end',function(e,a){a.dragging=false;d3.select(this).classed('dragging',false);
+   const se=e.sourceEvent;
+   if(!a.moved&&se&&se.type.startsWith('touch')&&Date.now()-a.t0<600){
+     if(se.cancelable)se.preventDefault();const t=se.changedTouches&&se.changedTouches[0];lastTouchTap=Date.now();tapShape(a,t?t.clientX:0,t?t.clientY:0);
+   }});
+let lastTouchTap=0;
+function tapShape(a,x,y){
+  const now=Date.now();
+  if(tipFor===a&&now-(a.lastTap||0)<(phone()?450:350)){remove(a);return}
+  a.lastTap=now;showTip(a,x,y,true);
+}
+
+function labelPos(a){
+  let p=proj(a.cur),y=p[1]-(a.line?8/K:0),x=p[0];
+  if(a.item.custom&&!a.line){const b=path.bounds(placed(a));if(isFinite(b[0][1])){x=b[1][0]+6/K;y=b[0][1]+12/K}}
+  return[x,y];
+}
+function draw(a){
+  a.pathEl.attr('d',path(placed(a)));
+  const back=mode==='globe'&&d3.geoDistance(a.cur,[-globeRot[0],-globeRot[1]])>Math.PI/2;
+  a.lblEl.attr('hidden',back?true:null);
+  if(spinning)return;
+  let [x,y]=labelPos(a);
+  /* step the label down past any earlier label that sits on the same spot (computed fresh, so zooming keeps it tidy) */
+  const taken=[];for(const o of active){if(o===a)break;taken.push(o._lp||labelPos(o))}
+  for(let moved=true,guard=0;moved&&guard<12;guard++){moved=false;for(const [ox,oy] of taken){if(Math.abs(ox-x)<70/K&&Math.abs(oy-y)<14/K){y=oy+16/K;moved=true}}}
+  a._lp=[x,y];
+  a.lblEl.attr('x',x).attr('y',y).style('text-anchor',a.item.custom&&!a.line?'start':null);
+}
+
+function add(item,target,opts={}){
+  let a=active.find(x=>x.item===item);
+  if(!a){
+    const f=item.f,c=anchorOf(f),r=d3.geoRotation([-c[0],-c[1]]);
+    a={item,name:dname(item),line:item.line,home:item.custom||item.place?null:c,cur:item.custom?(target||viewCenter()):item.place&&!target?item.place.slice():c.slice(),local:mapGeom(f.geometry,p=>r(p)),size:item.size,color:COLORS[colorIx++%COLORS.length]};
+    if(item.custom)target=null;
+    a.pathEl=gOv.append('path').datum(a).attr('class',(a.line?'line ':'')+(item.custom&&item.c!=='Space'?'est':''))
+      .attr('fill',a.line?'none':a.color).attr('stroke',a.line?a.color:d3.color(a.color).darker(.8)).call(drag);
+    wireShape(a);
+    a.lblEl=gLbl.append('text').attr('class','lbl').style('font-size',13/K+'px').style('stroke-width',4/K+'px').text(a.name);
+    active.push(a);draw(a);renderList();
+    /* small things (cities, lakes) are invisible at world scale: zoom in to them */
+    const [[x0,y0],[x1,y1]]=path.bounds(placed(a));
+    if(!opts.noZoom&&Math.max(x1-x0,y1-y0)*K<28)zoomTo(placed(a));
+  }
+  if(target)moveTo(a,target);
+  return a;
+}
+function moveTo(a,target,ms=1400){
+  const interp=d3.geoInterpolate(a.cur,target);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){a.cur=target;draw(a);updateItem(a);return}
+  d3.select(a.pathEl.node()).transition().duration(ms).ease(d3.easeCubicInOut).tween('move',()=>t=>{a.cur=interp(t);draw(a);updateItem(a)});
+}
+function remove(a){if(tipFor===a)hideTip(true);a.pathEl.remove();a.lblEl.remove();active=active.filter(x=>x!==a);renderList()}
+
+/* side panel */
+function cmpText(a){
+  const ref=active.find(x=>x.line===a.line);if(!ref||ref===a)return'';
+  const r=a.size/ref.size,what=a.line?['long as','shorter than']:['the size of','smaller than'];
+  const n=esc(ref.name);
+  if(r>=1.05)return tr(a.line?'{r}× as long as {n}':'{r}× the size of {n}',{r:nf1(r),n});
+  if(r<=0.95)return tr(a.line?'{r}× shorter than {n}':'{r}× smaller than {n}',{r:nf1(1/r),n});
+  return tr(a.line?'About the same length as {n}':'About the same size as {n}',{n});
+}
+function distText(a){
+  const here=distortion(a.cur,a.line),home=a.home?distortion(a.home,a.line):null,w=a.line?'long':'big';
+  if(mode==='globe')return tr('On a globe everything is shown at its true size');
+  const h=here<1.12?tr('Drawn about true to size here'):tr(a.line?'Drawn <em>{r}×</em> too long here':'Drawn <em>{r}×</em> too big here',{r:nf1(here)});
+  return home==null?h:`${h} · ${tr('{r}× at home',{r:nf1(home)})}`;
+}
+function areaText(a){return a.item.custom?metric(a.item):a.line?(a.item.approx?'≈ ':'')+fmt(a.size)+' '+tr('km long'):fmt(a.size)+' km²'}
+const touch=matchMedia('(hover:none)').matches;
+function renderList(){
+  $('#items').innerHTML=active.map((a,i)=>`<li class="it" style="--c:${a.color}" data-i="${i}"><button class="nm">${esc(a.name)}<small>${esc(areaText(a))}</small></button><button class="x" aria-label="${esc(tr('✕ Remove'))}: ${esc(a.name)}">×</button></li>`).join('')
+    +(active.length?`<p class="items-hint">${tr(touch?'Tap a shape for details. Double-tap it to remove it.':'Point at a shape for details. Double-click or right-click it to remove it.')}</p>`:'');
+  $('#clear').hidden=!active.length;
+  if(view==='all'&&!$('#all').hidden)drawAll();
+}
+function wikiUrl(a){
+  const it=a.item;let q=it.wiki||it.name;
+  if(!it.wiki&&it.group==='Country')q=q.replace(/\bDem\./,'Democratic').replace(/\bRep\./,'Republic').replace(/\bIs\./,'Islands').replace(/\bEq\./,'Equatorial').replace(/\bHerz\./,'Herzegovina').replace(/^S\. /,'South ').replace(/^N\. /,'Northern ').replace(/^W\. /,'Western ').replace(/^Fr\. /,'French ');
+  if(it.group==='River'&&!/river/i.test(q))q+=' River';
+  if(it.group==='City')q=q.replace(/,.*$/,'');
+  const local=dname(it);if(lang!=='en'&&local!==it.name)return `https://${lang}.wikipedia.org/w/index.php?title=Special:Search&go=Go&search=`+encodeURIComponent(local.replace(/ \(.*\)$/,''));
+  return 'https://en.wikipedia.org/w/index.php?title=Special:Search&go=Go&search='+encodeURIComponent(q);
+}
+/* phone bottom sheet: peek (just the tabs), half, or full. Tap the handle or drag it. */
+const panel=$('#panel'),phone=()=>W<620;
+let sheet='half';
+function sheetPx(st){const h=stage.clientHeight,hd=$('#sheetHandle').offsetHeight||28;if(st==='closed')return hd+4;if(st==='peek')return hd+$('#tabs').offsetHeight+14;return st==='full'?Math.round(h*.88):Math.round(h*.46)}
+function setSheet(st){
+  sheet=st;stage.classList.toggle('sfull',st==='full'&&phone());panel.classList.toggle('peek',st==='peek'||st==='closed');panel.classList.toggle('closed',st==='closed');if(!phone()){panel.style.removeProperty('--sh');return}
+  const px=sheetPx(st);panel.style.setProperty('--sh',px+'px');stage.style.setProperty('--sh-px',px+'px');
+}
+$('#sheetHandle').addEventListener('click',()=>{if(!sheetDragged)setSheet(sheet==='half'||sheet==='full'?'closed':'half')});
+let sheetDragged=false;
+(()=>{let y0=0,h0=0,on=false;
+  const head=$('#phead');
+  head.addEventListener('pointerdown',e=>{if(!phone()||e.target.closest('.tabs button,.seg button'))return;on=true;sheetDragged=false;y0=e.clientY;h0=panel.offsetHeight;panel.classList.add('dragging');head.setPointerCapture(e.pointerId)});
+  head.addEventListener('pointermove',e=>{if(!on)return;const dy=e.clientY-y0;if(Math.abs(dy)>4)sheetDragged=true;const h=clamp(h0-dy,sheetPx('closed'),sheetPx('full'));panel.style.setProperty('--sh',h+'px')});
+  const up=e=>{if(!on)return;on=false;panel.classList.remove('dragging');
+    if(!sheetDragged)return;const h=panel.offsetHeight,opts=['closed','peek','half','full'].map(s=>[s,Math.abs(sheetPx(s)-h)]);
+    opts.sort((a,b)=>a[1]-b[1]);setSheet(opts[0][0]);setTimeout(()=>sheetDragged=false,50)};
+  head.addEventListener('pointerup',up);head.addEventListener('pointercancel',up);
+})();
+/* hover card */
+const tip=$('#tip');let tipFor=null,pinned=false;
+function tipHTML(a){
+  return `<button class="close" aria-label="Close">×</button><b>${esc(a.name)}</b><div class="kind">${esc(tag(a.item))}</div>
+   ${dd(a.item)?`<div class="desc">${esc(dd(a.item))}</div>`:''}
+   <div class="area">${a.line?esc(areaText(a)).replace(' '+esc(tr('km long')),' <small>'+esc(tr('km long'))+'</small>'):esc(areaText(a)).replace(' km²',' <small>km²</small>')}</div>
+   <div class="cmp">${cmpText(a)}</div><div class="dist">${distText(a)}</div>
+   <div class="acts"><a href="${wikiUrl(a)}" target="_blank" rel="noopener">Wikipedia ↗</a>${a.home?`<button class="home">${tr('Send home')}</button>`:''}<button class="rm">${tr('✕ Remove')}</button></div>`;
+}
+function showTip(a,x,y,pin){
+  tipFor=a;pinned=!!pin;tip.classList.toggle('pin',pinned);tip.style.setProperty('--c',a.color);
+  tip.innerHTML=tipHTML(a)+(pinned?'':`<p class="hint">${tr('Click to keep this open')}</p>`);tip.hidden=false;
+  tip.classList.toggle('dock',phone());if(phone()){tip.style.left='';tip.style.top='';return}
+  const r=stage.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  let L=x-r.left+16,T=y-r.top+16;if(L+w>r.width-8)L=x-r.left-w-16;if(T+h>r.height-8)T=Math.max(8,r.height-h-8);
+  tip.style.left=Math.max(8,L)+'px';tip.style.top=Math.max(8,T)+'px';
+}
+function hideTip(force){if(pinned&&!force)return;tip.hidden=true;tipFor=null;pinned=false}
+tip.addEventListener('click',tipAct);
+function tipAct(e){
+  const a=tipFor;if(!a)return;
+  if(e.target.closest('.close'))hideTip(true);
+  else if(e.target.closest('.home')){moveTo(a,a.home,900);hideTip(true)}
+  else if(e.target.closest('.rm')){remove(a)}
+}
+function wireShape(a){
+  a.pathEl
+   .on('pointermove',e=>{if(e.pointerType==='mouse'&&!pinned&&!a.dragging)showTip(a,e.clientX,e.clientY,false)})
+   .on('pointerleave',e=>{if(e.pointerType==='mouse')hideTip(false)})
+   .on('click',e=>{if(Date.now()-lastTouchTap<800)return;tapShape(a,e.clientX,e.clientY)})
+   .on('contextmenu',e=>{e.preventDefault();remove(a)});
+}
+function updateItem(a){if(tipFor===a&&!tip.hidden){tip.querySelector('.dist').innerHTML=distText(a)}}
+$('#items').addEventListener('click',e=>{
+  const li=e.target.closest('.it');if(!li)return;const a=active[+li.dataset.i];
+  if(e.target.closest('.x'))remove(a);
+  else{zoomTo(placed(a),.45);const b=li.getBoundingClientRect();showTip(a,b.left-320,b.top,true)}
+});
+document.addEventListener('click',e=>{if(pinned&&!e.target.closest('.tip')&&!e.target.closest('.ov path')&&!e.target.closest('.it'))hideTip(true)});
+$('#clear').onclick=()=>{active.slice().forEach(remove);colorIx=0};
+
+/* presets */
+const find=(kind,name)=>items.find(i=>(i.group===kind||i.kind===kind||i.c===kind)&&i.name===name)||items.find(i=>i.name===name);
+let tab='countries',view='ideas',sub=null,sortBig=true;
+{const qp=new URLSearchParams(location.search);if(TABS.some(x=>x.id===qp.get('tab')))tab=qp.get('tab');if(qp.get('view')==='all')view='all'}
+const tabItems=id=>items.filter(i=>cls(i)[0]===id);
+const nfmt=n=>n.toLocaleString(LOC[lang]);
+function drawTabs(){
+  $('#tabs').innerHTML=TABS.map(x=>`<button role="tab" data-t="${x.id}" aria-selected="${x.id===tab}" title="${esc(tr(x.n))}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[x.id]}</svg><span>${esc(tr(x.n))}</span></button>`).join('');
+  drawSeg();
+}
+function drawSeg(){const n=tabItems(tab).length;$('#seg').innerHTML=`<button data-v="ideas" aria-pressed="${view==='ideas'}">${esc(tr('Ideas'))}</button><button data-v="all" aria-pressed="${view==='all'}">${esc(tr('All'))}${n?`<small>${nfmt(n)}</small>`:''}</button>`}
+function drawView(){$('#ideas').hidden=view!=='ideas';$('#all').hidden=view!=='all';if(view==='ideas')drawPresets();else drawAll()}
+function refreshLists(){drawSeg();if(view==='all')drawAll();else if(tab==='cities')drawPresets()}
+function drawPresets(){
+  const T=TABS.find(x=>x.id===tab),list=PRESETS.filter(p=>p.t===tab),groups=[...new Set(list.map(p=>p.g))],n=tabItems(tab).length;
+  $('#sugg').innerHTML=`<h2>${esc(tr(T.h))}</h2><p>${esc(tr(T.p,{n:n?nfmt(n):''}))}</p>`+groups.map(g=>`<p class="sec">${esc(tr(g))}</p><div class="presets">${PRESETS.map((p,i)=>p.t===tab&&p.g===g?`<button data-i="${i}">${esc(tr(p.n))}</button>`:'').join('')}</div>`).join('');
+}
+function drawAll(){
+  const T=TABS.find(x=>x.id===tab),all=tabItems(tab);
+  if(!sub||!T.subs.some(x=>x[0]===sub))sub=T.subs[0][0];
+  const cnt={};for(const i of all){const k=cls(i)[1];cnt[k]=(cnt[k]||0)+1}
+  $('#subs').innerHTML=T.subs.filter(([k])=>k==='all'||cnt[k]).map(([k,l])=>`<button data-s="${k}" aria-pressed="${k===sub}">${esc(tr(l))}<small>${nfmt(k==='all'?all.length:cnt[k])}</small></button>`).join('');
+  const v=fold($('#bq').value.trim());
+  let list=(v?all.filter(i=>fold(dname(i)).includes(v)||fold(i.name).includes(v)):all.filter(i=>sub==='all'||cls(i)[1]===sub)).map(i=>[dname(i),i]);
+  if(sortBig)list.sort((a,b)=>b[1].size-a[1].size);else list.sort((a,b)=>a[0].localeCompare(b[0],LOC[lang]));
+  const lg=x=>Math.log10(Math.max(x,.01));let mx=-1e9,mn=1e9;for(const [,i] of list){const l=lg(i.size);if(l>mx)mx=l;if(l<mn)mn=l}
+  const on=new Map(active.map(a=>[a.item,a.color]));
+  $('#blist').innerHTML=list.length?list.map(([dn,it])=>{const w=mx>mn?.04+.96*(lg(it.size)-mn)/(mx-mn):1,c=on.get(it);
+    return `<button data-n="${esc(it.name)}" data-g="${esc(it.group)}"${c?` class="on" style="--c:${c}"`:''}><b></b><span class="nm">${esc(dn)}</span><span class="sz">${esc(metric(it))}</span><i style="--w:${w.toFixed(3)}"></i></button>`}).join('')
+    :`<p class="none">${esc(tr('Nothing found.'))}</p>`;
+  $('#sortBtn').textContent='⇅ '+tr(sortBig?'Biggest first':'A–Z');
+  $('#allHint').textContent=tr('Tap a place to add it. Tap it again to remove it.');
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(pc&&!phone())setPC(false);if(phone()&&(sheet==='peek'||sheet==='closed'))setSheet('half');
+  if(tab!==b.dataset.t){tab=b.dataset.t;sub=null;$('#bq').value=''}
+  drawTabs();drawView();$('#pbody').scrollTop=0});
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;if(phone())setSheet(view==='all'?'full':(sheet==='peek'||sheet==='closed'?'half':sheet));drawSeg();drawView();$('#pbody').scrollTop=0});
+$('#subs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sub=b.dataset.s;$('#bq').value='';drawAll()});
+$('#bq').addEventListener('input',drawAll);
+$('#sortBtn').onclick=()=>{sortBig=!sortBig;drawAll()};
+$('#blist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const it=items.find(i=>i.group===b.dataset.g&&i.name===b.dataset.n);if(!it)return;
+  const a=active.find(x=>x.item===it);if(a){remove(a);return}
+  add(it);if(phone())setSheet('peek')});
+async function runPreset(p){
+  if(phone())setSheet('peek');
+  await citiesReady;await empiresReady;await extrasReady;
+  active.slice().forEach(remove);colorIx=0;
+  if(!p.zoom)svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity);
+  const added=[];
+  p.go.forEach(([kind,name,target],k)=>{const it=find(kind,name);if(it)setTimeout(()=>{added.push(add(it,target,{noZoom:!!p.zoom}))},k*300)});
+  if(p.zoom)setTimeout(()=>{if(added.length)zoomTo({type:'FeatureCollection',features:added.map(placed)},.7)},(p.go.length-1)*300+1500);
+}
+$('#sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)runPreset(PRESETS[+b.dataset.i])});
+/* desktop: fold the menu into a slim strip of icons */
+let pc=false,pcT=0;try{pc=localStorage.getItem('rsm-pc')==='1'}catch(_){}
+function setPC(v){
+  pc=v;stage.classList.toggle('pc',pc);$('#collapse').textContent=pc?'‹':'›';$('#collapse').setAttribute('aria-label',tr(pc?'Show menu':'Hide menu'));$('#collapse').title=tr(pc?'Show menu':'Hide menu');
+  try{localStorage.setItem('rsm-pc',pc?'1':'0')}catch(_){}
+  clearTimeout(pcT);pcT=setTimeout(()=>{if(countries.length)fit()},280);
+}
+$('#collapse').onclick=()=>setPC(!pc);
+setPC(pc);
+
+/* search across countries, the EU, nature, rivers, lakes and cities */
+const q=$('#q'),res=$('#res');let hits=[],sel=0;
+const ORDER={Country:0,Union:1,Empire:2,City:3,Wonder:4,Nature:5,River:6,Lake:7,Space:8};
+function showResults(){
+  const v=fold(q.value.trim());
+  if(!v){res.hidden=true;return}
+  const scored=[];
+  for(const it of items){
+    const dn=fold(dname(it)),en=fold(it.name);let i=dn.indexOf(v),j=en.indexOf(v),s;
+    if(i===0||j===0)s=0;else if(i>0||j>0)s=1;else if(it.alt.includes(v)||fold(tk(it.kind)).startsWith(v)||fold(it.kind).startsWith(v))s=2;else continue;
+    scored.push([s,ORDER[it.group]??9,it.pop?-it.pop:-it.size,it]);
+  }
+  scored.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
+  hits=scored.slice(0,10).map(x=>x[3]);sel=0;res.hidden=!hits.length;
+  res.innerHTML=hits.map((it,i)=>`<li><button class="${i===0?'on':''}" data-i="${i}"><span>${esc(dname(it))}<small class="k">${esc(tag(it))}</small></span><small>${metric(it)}</small></button></li>`).join('');
+}
+function pick(it){if(!it)return;add(it);if(phone())setSheet('peek');q.value='';res.hidden=true;q.blur()}
+q.addEventListener('input',showResults);
+q.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();pick(hits[sel])}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!hits.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;res.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===sel))}
+  else if(e.key==='Escape'){res.hidden=true}
+});
+res.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(hits[+b.dataset.i])});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.hidden=true});
+
+/* globe mode: spin, then flatten from the chosen centre */
+const spin=d3.drag().filter(e=>mode==='globe'&&!e.target.closest('.ov path'))
+  .on('start',()=>{spinning=true;globe.precision(2);gLbl.attr('hidden',true)})
+  .on('drag',e=>{const k=75/globe.scale();globeRot=[globeRot[0]+e.dx*k,clamp(globeRot[1]-e.dy*k,-90,90),0];globe.rotate(globeRot);
+    if(!raf)raf=requestAnimationFrame(()=>{raf=0;redrawAll()})})
+  .on('end',()=>{spinning=false;globe.precision(.3);gLbl.attr('hidden',null);cancelAnimationFrame(raf);raf=0;redrawAll()});
+svg.call(spin);
+let sheetBeforeGlobe='half';
+function setMode(m){
+  if(phone()){if(m==='globe'&&mode!=='globe'){sheetBeforeGlobe=sheet==='closed'?'half':sheet;setSheet('closed')}else if(m==='flat'&&mode==='globe')setSheet('peek')}
+  mode=m;$('#vbFlat').hidden=m!=='flat';$('#vbGlobe').hidden=m!=='globe';
+  svg.call(zoom.transform,d3.zoomIdentity);
+  if(m==='globe')svg.on('.zoom',null);else{svg.call(zoom).on('dblclick.zoom',null)}
+  $('#zin').parentElement.hidden=m==='globe';
+  fit();active.forEach(updateItem);
+  const custom=m==='flat'&&!isDefault();
+  $('#resetCentre').hidden=!custom;$('#vbInfo').hidden=!custom;
+  if(custom)vbText();
+}
+function vbText(){{const c=[-flatRot[0],-flatRot[1]];$('#vbInfo').textContent=tr('Centred on {c}',{c:`${Math.abs(c[1]).toFixed(0)}°${c[1]>=0?'N':'S'} ${Math.abs(wrap(c[0])).toFixed(0)}°${tr(wrap(c[0])>=0?'E':'W')}`})}
+}
+/* a short guided tour the first time someone turns the map into a globe */
+let tourI=-1;
+const TOUR=[
+ {h:'This is the Earth as it really is',p:'On a globe nothing is stretched: every country, city and lake is shown at its true size. Drag to spin it.'},
+ {h:'Why flat maps lie',p:'A globe can’t be flattened without stretching. The usual world map keeps the equator true and stretches everything more and more toward the poles. That’s why Greenland looks as big as Africa.'},
+ {h:'Choose your own centre',p:'The dashed line through the middle is where your flat map will be true to size. Spin the globe to put any place on it, for example Greenland or Antarctica.'},
+ {h:'Now flatten it',p:'Press “{b}”. You get a new flat map stretched away from your line instead of from the equator. Then drag countries around to see the difference.'}
+];
+
+function showTour(i){
+  tourI=i;const st=TOUR[i];$('#tour').hidden=false;
+  $('#tourStep').textContent=tr('Step {i} of {n}',{i:i+1,n:TOUR.length});$('#tourH').textContent=tr(st.h);$('#tourP').textContent=tr(st.p,{b:$('#flatten').textContent});
+  $('#tourSkip').textContent=tr('Skip');$('#tourNext').textContent=tr(i===TOUR.length-1?'Got it':'Next');$('#tourSkip').hidden=i===TOUR.length-1;
+}
+function endTour(){$('#tour').hidden=true;tourI=-1;try{localStorage.setItem('rsm-tour','1')}catch(_){}}
+$('#tourNext').onclick=()=>{tourI<TOUR.length-1?showTour(tourI+1):endTour()};
+$('#tourSkip').onclick=endTour;
+$('#replay').onclick=()=>showTour(0);
+let seen=false;try{seen=localStorage.getItem('rsm-tour')==='1'}catch(_){}
+$('#toGlobe').onclick=()=>{globeRot=isDefault()?[-15,-25,0]:flatRot.slice();setMode('globe');hideTip(true);if(!seen){seen=true;showTour(0)}};
+$('#flatten').onclick=()=>{flatRot=[globeRot[0],globeRot[1],0];endTour();setMode('flat');
+  if(!isDefault()){$('#tour').hidden=false;$('#tourStep').textContent=tr('Your new map');$('#tourH').textContent=tr('True to size along your line');
+   $('#tourP').textContent=tr('Places near the dashed line are now shown at their real size. Far from it, they get stretched, just like Greenland on the normal map. Drag a country away from the line to watch it grow.');
+   $('#tourNext').textContent=tr('OK');$('#tourSkip').hidden=true;tourI=TOUR.length-1}};
+$('#cancelGlobe').onclick=()=>{endTour();setMode('flat')};
+$('#resetCentre').onclick=()=>{flatRot=[0,0,0];setMode('flat')};
+
+/* load: countries first (the map), then nature, then cities in the background */
+let citiesReady=Promise.resolve(),empiresReady=Promise.resolve(),extrasReady=Promise.resolve();
+d3.json('countries-110m.json').then(t=>{land110=topojson.feature(t,t.objects.land)}).catch(()=>{});
+d3.json('countries-50m.json').then(topo=>{
+  const geoms=topo.objects.countries.geometries;
+  countries=topojson.feature(topo,topo.objects.countries).features.filter(f=>f.properties.name!=='Antarctica');
+  items=countries.map(f=>makeItem(f,'Country','Country'));
+  for(const [gn,list,cnt,alt] of [['European Union',EU,27,'eu europe'],...GROUPS]){
+    const gf={type:'Feature',properties:{name:gn,alt},geometry:topojson.merge(topo,geoms.filter(g=>list.includes(g.properties.name)))};
+    items.push(makeItem(gf,`Group of ${cnt} countries`,'Union'));
+  }
+  const ant=topojson.feature(topo,topo.objects.countries).features.find(f=>f.properties.name==='Antarctica');
+  if(ant){const it=makeItem(ant,'Continent','Continent');it.place=[20,-5];items.push(it)}
+  for(const w of WONDERS){
+    const f={type:'Feature',properties:{name:w.n},geometry:w.line?{type:'LineString',coordinates:w.line}:{type:'Polygon',coordinates:[w.poly]}};
+    if(!w.line&&d3.geoArea(f)>2*Math.PI)f.geometry.coordinates=[w.poly.slice().reverse()];
+    const it=makeItem(f,w.k,'Wonder');it.wiki=w.w;it.d=w.d;it.size=w.len||w.area;it.approx=false;items.push(it);
+  }
+  gBase.selectAll('path').data(countries).join('path').on('click',(e,f)=>{if(Date.now()-lastTouchTap<800)return;add(items.find(i=>i.f===f))}).append('title');
+  for(const c of CUSTOM){const f=shapeFeature(c.s);f.properties={name:c.n,alt:c.k};
+    const it=makeItem(f,c.k,c.c);it.custom=true;it.wiki=c.w;it.c=c.c;it.s=c.s;it.d=c.d;
+    if(c.s[0]==='area')it.size=c.s[1];else if(c.s[0]==='circle')it.size=Math.PI*c.s[1]*c.s[1]/4;else if(c.s[0]==='ellipse')it.size=Math.PI*c.s[1]*c.s[2]/4;else if(c.s[0]==='rect')it.size=c.s[1]*c.s[2];else if(c.s[0]==='line')it.size=c.s[1];
+    it.line=c.s[0]==='line';items.push(it)}
+  $('#loading').remove();staticTexts();drawTabs();drawView();renderList();fit();setSheet('half');
+  const countryNames=new Set(countries.map(f=>f.properties.name));
+  extrasReady=d3.json('extras.json').then(x=>{
+    for(const f of topojson.feature(x,x.objects.regions).features){
+      if(countryNames.has(f.properties.name)||f.properties.name==='Australia')continue;
+      const k=f.properties.kind;if(k==='Continent'){items.push(makeItem(f,'Continent','Continent'));continue}
+      const it=makeItem(f,/rainforest/.test(f.properties.alt||'')?(k==='Basin'?'River basin · rainforest':'Island · rainforest'):k,'Nature');it.rk=k;items.push(it);
+    }
+    for(const f of topojson.feature(x,x.objects.rivers).features)items.push(makeItem(f,'River','River'));
+    for(const f of topojson.feature(x,x.objects.lakes).features)items.push(makeItem(f,'Lake','Lake'));
+    refreshLists();
+  });
+  empiresReady=d3.json('empires.json').then(x=>{
+    for(const f of topojson.feature(x,x.objects.empires).features){
+      if(!f.geometry)continue;
+      /* this dataset winds its rings the other way round from d3: flip any part that would cover the whole globe */
+      const parts=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
+      const fixed=parts.filter(p=>p&&p.length&&p[0].length>3).map(p=>d3.geoArea({type:'Polygon',coordinates:p})>2*Math.PI?p.map(r=>r.slice().reverse()):p);
+      if(!fixed.length)continue;
+      f.geometry={type:'MultiPolygon',coordinates:fixed};
+      const p=f.properties,it=makeItem(f,'Empire · '+p.year,'Empire');it.wiki=p.wiki;it.year=String(p.year);items.push(it);
+    }
+    refreshLists();
+  }).catch(()=>{});
+  citiesReady=d3.json('cities.json').then(x=>{
+    for(const f of topojson.feature(x,x.objects.cities).features)items.push(makeItem(f,'City · built-up area','City',{pop:f.properties.pop,ct:f.properties.ct}));
+    refreshLists();
+  }).catch(()=>{});
+  restoreShared();
+}).catch(()=>{$('#loading').textContent=tr('The map could not load. Please refresh.')});
+/* share: the comparison on screen travels in the link (?m=…) */
+const b64e=x=>btoa(unescape(encodeURIComponent(x))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=x=>decodeURIComponent(escape(atob(x.replace(/-/g,'+').replace(/_/g,'/'))));
+function shareLink(){
+  const o={i:active.map(a=>[a.item.group,a.item.name,+a.cur[0].toFixed(2),+a.cur[1].toFixed(2)])};
+  if(!isDefault())o.r=[+flatRot[0].toFixed(1),+flatRot[1].toFixed(1)];
+  const base=location.origin+location.pathname;
+  return (o.i.length||o.r)?base+'?m='+b64e(JSON.stringify(o)):base;
+}
+function shareText(){
+  const n=active.map(a=>a.name);
+  return n.length?tr('{list}: see the real size',{list:n.slice(0,4).join(' vs ')}):tr('See how big countries really are');
+}
+const NETS=[['WhatsApp','#25D366',(u,t)=>'https://wa.me/?text='+encodeURIComponent(t+' '+u)],['LinkedIn','#0A66C2',u=>'https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(u)],
+ ['Facebook','#1877F2',u=>'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u)],['X','#111',(u,t)=>'https://x.com/intent/post?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(u)],
+ ['Telegram','#26A5E4',(u,t)=>'https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+encodeURIComponent(t)],['Reddit','#FF4500',(u,t)=>'https://www.reddit.com/submit?url='+encodeURIComponent(u)+'&title='+encodeURIComponent(t)]];
+function openShare(){
+  const u=shareLink(),txt=shareText();
+  $('#shareH').textContent=tr(active.length?'Share this comparison':'Share');$('#shareTxt').textContent=txt;$('#shareUrl').value=u;$('#copyBtn').textContent=tr('Copy link');
+  $('#sgrid').innerHTML=NETS.map(([n,c,f])=>`<a href="${esc(f(u,txt))}" target="_blank" rel="noopener" style="--b:${c}"><i></i>${n}</a>`).join('')
+    +`<a href="mailto:?subject=${encodeURIComponent(txt)}&body=${encodeURIComponent(txt+'\n'+u)}" style="--b:#8a94a6"><i></i>${esc(tr('Email'))}</a>`
+    +(navigator.share?`<button id="nativeShare" style="--b:var(--acc)"><i></i>${esc(tr('More…'))}</button>`:'');
+  $('#shareClose').setAttribute('aria-label',tr('Close'));$('#share').hidden=false;
+}
+$('#shareBtn').onclick=openShare;
+$('#shareClose').onclick=()=>$('#share').hidden=true;
+$('#share').addEventListener('click',e=>{if(e.target.id==='share')$('#share').hidden=true;if(e.target.closest('#nativeShare'))navigator.share({title:'Real size map',text:shareText(),url:shareLink()}).catch(()=>{})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#share').hidden=true});
+$('#copyBtn').onclick=async()=>{const u=$('#shareUrl').value;try{await navigator.clipboard.writeText(u)}catch(_){$('#shareUrl').select();try{document.execCommand('copy')}catch(__){}}$('#copyBtn').textContent=tr('Copied!');setTimeout(()=>$('#copyBtn').textContent=tr('Copy link'),1800)};
+async function restoreShared(){
+  let o=null;try{const m=new URLSearchParams(location.search).get('m');if(m)o=JSON.parse(b64d(m))}catch(_){}
+  if(!o)return;
+  await Promise.all([citiesReady,empiresReady,extrasReady]).catch(()=>{});
+  if(Array.isArray(o.r)){flatRot=[+o.r[0]||0,+o.r[1]||0,0];setMode('flat')}
+  const added=[];
+  for(const [g,n,lo,la] of (o.i||[]).slice(0,12)){const it=items.find(i=>i.group===g&&i.name===n)||items.find(i=>i.name===n);if(!it)continue;const a=add(it,null,{noZoom:true});a.cur=[+lo||0,clamp(+la||0,-89,89)];draw(a);added.push(a)}
+  renderList();if(!added.length)return;
+  const fc={type:'FeatureCollection',features:added.map(placed)};const [[x0,y0],[x1,y1]]=path.bounds(fc),v=freeBox();
+  if(isFinite(x0)&&Math.max((x1-x0)/v.w,(y1-y0)/v.h)<.3)zoomTo(fc,.6);
+  if(phone())setSheet('peek');
+}
+function staticTexts(){
+  document.documentElement.lang=lang;const ph=stage.clientWidth<620;
+  $('#q').placeholder=tr(ph?'Search a place, Mars…':'Search a country, city, river, Mars…');$('#q').setAttribute('aria-label',tr('Search'));
+  const g=$('#toGlobe');g.lastChild.nodeValue=tr('Turn into a globe');
+  $('#resetCentre').textContent=tr(ph?'Normal map':'Back to normal');$('#flatten').textContent=tr(ph?'Flatten here':'Flatten from here');
+  $('#cancelGlobe').textContent=tr(ph?'Back':'Back to the flat map');$('#bq').placeholder=tr('Filter…');$('#clear').textContent=tr('Clear all');
+  $('#aboutBtn').textContent=tr('About this map');$('#langCode').textContent=lang.toUpperCase();$('#lang').value=lang;
+  $('#shareLbl').textContent=tr('Share');
+  if(countries.length)gBase.selectAll('title').text(f=>{const it=items.find(i=>i.f===f);return it?dname(it):f.properties.name});
+}
+function setLang(l){
+  lang=LI[l]!=null?l:'en';try{localStorage.setItem('rsm-lang',lang)}catch(_){}
+  mkRN();staticTexts();drawTabs();$('#collapse').setAttribute('aria-label',tr(pc?'Show menu':'Hide menu'));
+  active.forEach(a=>{a.name=dname(a.item);a.lblEl.text(a.name)});renderList();redrawAll();
+  if(tipFor&&!tip.hidden)tip.innerHTML=tipHTML(tipFor);
+  drawView();if(!res.hidden)showResults();
+  if(tourI>=0)showTour(tourI);if(!$('#about').hidden)drawAbout();
+  if(!$('#vbInfo').hidden)vbText();
+}
+$('#lang').innerHTML=LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('');
+$('#lang').addEventListener('change',e=>setLang(e.target.value));
+function drawAbout(){
+  const hb='<a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener">historical-basemaps</a>';
+  $('#aboutBody').innerHTML=`<h2>${esc(tr('About this map'))}</h2>
+   <p>${esc(tr('Every flat world map has to stretch the round Earth. The usual one, the Mercator map, keeps shapes right but makes everything grow toward the poles. That is why Greenland looks as big as Africa, although Africa is about 14 times bigger.'))}</p>
+   <p>${esc(tr('Here you can drag countries, cities, rivers, empires and even places from space across the map and see how big they really are.'))}</p>
+   <p class="by">${tr('Made by {name} in Kampala, Uganda.',{name:'<b>Johannes Frauscher</b>'})}</p>
+   <p>${tr('Also by me: {link}, a secret message hidden in a word search.',{link:'<a href="https://yougotanote.com" target="_blank" rel="noopener">You Got a Note</a>'})}</p>
+   <h3>${esc(tr('Sources'))}</h3><p class="small">${tr('Map data: Natural Earth. Historical borders: {hb} by André Ourednik (GPL-3.0). Sizes of space features: NASA.',{hb})}</p>`;
+  $('#aboutClose').setAttribute('aria-label',tr('Close'));
+}
+function openAbout(){drawAbout();$('#about').hidden=false;$('#aboutClose').focus()}
+function closeAbout(){$('#about').hidden=true}
+$('#aboutBtn').onclick=openAbout;$('#aboutClose').onclick=closeAbout;
+$('#about').addEventListener('click',e=>{if(e.target.id==='about')closeAbout()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#about').hidden)closeAbout()});
+staticTexts();$('#loading').textContent=tr('Loading the world…');
+let rsT=0;new ResizeObserver(()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(countries.length&&!(document.activeElement&&document.activeElement.id==='bq'&&phone())){fit();setSheet(sheet)}},250)}).observe(stage);
+}
+</script>
+</body>
+</html>
