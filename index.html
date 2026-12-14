@@ -107,6 +107,18 @@ header h1 span{color:var(--acc)}
 .viewbar .vbs{min-height:34px;padding:0 12px;font-size:13px;background:var(--panel);color:var(--ink)}
 #vbFlat:has(#vbInfo[hidden]){padding:2px}
 .tour{position:absolute;z-index:5;left:50%;top:16px;transform:translateX(calc(-50% - 182px));width:min(420px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 44px #0004;padding:16px 18px}
+.coach{position:absolute;z-index:6;width:min(300px,calc(100% - 16px));background:var(--panel);border:2px solid var(--c,var(--acc));border-radius:16px;box-shadow:0 14px 36px #0005;padding:12px 14px;animation:cin .35s ease}
+.coach .step{margin:0;font-size:12px;font-weight:600;color:var(--acc)}
+.coach h3{font:600 16px/1.25 Sora,sans-serif;margin:3px 0 5px}
+.coach p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.coach .tacts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.coach button{min-height:36px;border-radius:999px;padding:0 14px;font-weight:600;font-size:14px;border:0}
+.coach .arr{position:absolute;left:var(--ax,50%);bottom:-9px;width:16px;height:16px;margin-left:-8px;background:var(--panel);border-right:2px solid var(--c,var(--acc));border-bottom:2px solid var(--c,var(--acc));transform:rotate(45deg)}
+.coach.below .arr{bottom:auto;top:-9px;transform:rotate(225deg)}
+.coach.mid .arr{display:none}
+@media(max-width:620px){.coach{padding:10px 12px;width:min(320px,calc(100% - 16px))}.coach h3{font-size:15px;margin:2px 0 3px}.coach p{font-size:13px;line-height:1.4}.coach .tacts{margin-top:8px}.coach button{min-height:32px;font-size:13px}}
+@keyframes cin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tip .acts .rotl,.tip .acts .rotr{font-size:17px;padding:0 10px}
 .tour .step{margin:0;font-size:12px;font-weight:600;color:var(--acc)}
 .tour h3{font:600 19px/1.25 Sora,sans-serif;margin:4px 0 6px}
 .tour p{margin:0;color:var(--ink)}
@@ -142,6 +154,7 @@ header h1 span{color:var(--acc)}
     <div id="vbFlat"><button class="vbs" id="toGlobe"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Turn into a globe</button><span id="vbInfo" hidden></span><button class="vb2" id="resetCentre" hidden>Back to normal</button></div>
     <div id="vbGlobe" hidden><button class="vb1" id="flatten">Flatten from here</button><button class="vb2" id="cancelGlobe">Back to the flat map</button><button class="vb2" id="replay">?</button></div>
   </div>
+  <div class="coach" id="coach" hidden></div>
   <div class="tour" id="tour" hidden><p class="step" id="tourStep"></p><h3 id="tourH"></h3><p id="tourP"></p><div class="tacts"><button class="vb2" id="tourSkip">Skip</button><button class="vb1" id="tourNext">Next</button></div></div>
   <div class="tip" id="tip" hidden></div>
   <button class="shareBtn" id="shareBtn"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="18" cy="5" r="2.5" fill="currentColor"/><circle cx="6" cy="12" r="2.5" fill="currentColor"/><circle cx="18" cy="19" r="2.5" fill="currentColor"/><path d="M8.2 10.9 15.8 6.2M8.2 13.1l7.6 4.7" stroke="currentColor" stroke-width="2"/></svg><span id="shareLbl">Share</span></button>
@@ -256,6 +269,8 @@ const GROUPS=[["African Union", ["Algeria", "Angola", "Benin", "Botswana", "Burk
 const NAMES={"Great Wall of China":["Gran Muralla China","Chinesische Mauer","Grande Muraille de Chine","Grande Muralha da China","Grande Muraglia cinese"],"Trans-Siberian Railway":["Ferrocarril Transiberiano","Transsibirische Eisenbahn","Transsibérien","Ferrovia Transiberiana","Ferrovia Transiberiana"],"Route 66":["Ruta 66","","","Rota 66",""],"Grand Canyon":["Gran Cañón","","","",""],"Suez Canal":["Canal de Suez","Sueskanal","Canal de Suez","Canal de Suez","Canale di Suez"],"Panama Canal":["Canal de Panamá","Panamakanal","Canal de Panama","Canal do Panamá","Canale di Panama"],"Great Barrier Reef":["Gran Barrera de Coral","","Grande Barrière de corail","Grande Barreira de Coral","Grande barriera corallina"],"The Moon":["La Luna","Der Mond","La Lune","A Lua","La Luna"],"Great Red Spot":["Gran Mancha Roja","Großer Roter Fleck","Grande Tache rouge","Grande Mancha Vermelha","Grande Macchia Rossa"],"Hellas Basin":["Cuenca Hellas","Hellas-Becken","Bassin d’Hellas","Bacia de Hellas","Bacino Hellas"],"Caloris Basin":["Cuenca Caloris","Caloris-Becken","Bassin Caloris","Bacia Caloris","Bacino Caloris"],"Gale Crater":["Cráter Gale","Gale-Krater","Cratère Gale","Cratera Gale","Cratere Gale"],"Mars":["Marte","","","Marte","Marte"],"Mercury":["Mercurio","Merkur","Mercure","Mercúrio","Mercurio"],"Pluto":["Plutón","","Pluton","Plutão","Plutone"],"Ganymede":["Ganímedes","Ganymed","Ganymède","Ganimedes","Ganimede"],"Titan":["Titán","","","Titã","Titano"],"Enceladus":["Encélado","","Encelade","Encélado","Encelado"],"Phobos":["Fobos","","","Fobos","Fobos"],"Ceres":["","","Cérès","","Cerere"],"Io":["Ío","","","",""],"Europa":["","","Europe","",""],"Antarctica":["Antártida","Antarktika","Antarctique","Antártida","Antartide"],"European Union":["Unión Europea","Europäische Union","Union européenne","União Europeia","Unione europea"],"Africa":["África","Afrika","Afrique","África",""],"Asia":["","Asien","Asie","Ásia",""],"North America":["América del Norte","Nordamerika","Amérique du Nord","América do Norte","America del Nord"],"South America":["América del Sur","Südamerika","Amérique du Sud","América do Sul","America del Sud"],"Central America":["América Central","Mittelamerika","Amérique centrale","América Central","America centrale"],"Sahara":["","","","Saara",""],"Amazon Basin":["Cuenca del Amazonas","Amazonasbecken","Bassin amazonien","Bacia Amazônica","Bacino amazzonico"],"Congo Basin":["Cuenca del Congo","Kongobecken","Bassin du Congo","Bacia do Congo","Bacino del Congo"],"Himalayas":["Himalaya","Himalaya","Himalaya","Himalaia","Himalaya"],"Alps":["Alpes","Alpen","Alpes","Alpes","Alpi"],"Andes":["","","","","Ande"],"Rocky Mountains":["Montañas Rocosas","","Montagnes Rocheuses","Montanhas Rochosas","Montagne Rocciose"],"Siberia":["","Sibirien","Sibérie","Sibéria",""],"Scandinavia":["Escandinavia","Skandinavien","Scandinavie","Escandinávia",""],"Balkans":["Balcanes","Balkan","","Bálcãs","Balcani"],"Arabian Peninsula":["Península arábiga","Arabische Halbinsel","Péninsule arabique","Península Arábica","Penisola arabica"],"Iberian Peninsula":["Península ibérica","Iberische Halbinsel","Péninsule ibérique","Península Ibérica","Penisola iberica"],"Gobi Desert":["Desierto de Gobi","Wüste Gobi","Désert de Gobi","Deserto de Gobi","Deserto del Gobi"],"Kalahari Desert":["Desierto de Kalahari","Kalahari","Désert du Kalahari","Deserto do Kalahari","Deserto del Kalahari"],"Tibetan Plateau":["Meseta tibetana","Hochland von Tibet","Plateau tibétain","Planalto Tibetano","Altopiano del Tibet"],"Great Britain":["Gran Bretaña","Großbritannien","Grande-Bretagne","Grã-Bretanha","Gran Bretagna"],"Alaska":["","","","Alasca",""],"Caucasus Mountains":["Cáucaso","Kaukasus","Caucase","Cáucaso","Caucaso"],"Ural Mountains":["Montes Urales","Ural","Oural","Montes Urais","Urali"],"Horn of Africa":["Cuerno de África","Horn von Afrika","Corne de l’Afrique","Chifre da África","Corno d’Africa"],"Indian subcontinent":["Subcontinente indio","Indischer Subkontinent","Sous-continent indien","Subcontinente indiano","Subcontinente indiano"],"Patagonia":["","","Patagonie","Patagônia",""],"Great Plains":["Grandes Llanuras","","Grandes Plaines","Grandes Planícies","Grandi Pianure"],"North European Plain":["Llanura europea del norte","Nordeuropäisches Tiefland","Plaine d’Europe du Nord","Planície Europeia do Norte","Pianura europea settentrionale"],"Anatolia":["","Anatolien","Anatolie","Anatólia",""],"Nile":["Nilo","Nil","Nil","Nilo","Nilo"],"Amazon":["Amazonas","Amazonas","Amazone","Amazonas","Rio delle Amazzoni"],"Danube":["Danubio","Donau","","Danúbio","Danubio"],"Rhine":["Rin","Rhein","Rhin","Reno","Reno"],"Yellow River":["Río Amarillo","Gelber Fluss","Fleuve Jaune","Rio Amarelo","Fiume Giallo"],"Mississippi":["Misisipi","","","",""],"Thames":["Támesis","Themse","Tamise","Tâmisa","Tamigi"],"Elbe":["Elba","","","Elba","Elba"],"Ganges":["","","Gange","","Gange"],"Dnieper":["Dniéper","Dnepr","Dniepr","","Dnepr"],"Yangtze":["Yangtsé","Jangtsekiang","Yangzi Jiang","Yangtzé","Fiume Azzurro"],"Euphrates":["Éufrates","Euphrat","Euphrate","Eufrates","Eufrate"],"Tigris":["","","Tigre","Tigre","Tigri"],"Blue Nile":["Nilo Azul","Blauer Nil","Nil Bleu","Nilo Azul","Nilo Azzurro"],"St. Lawrence":["San Lorenzo","Sankt-Lorenz-Strom","Saint-Laurent","São Lourenço","San Lorenzo"],"Lake Victoria":["Lago Victoria","Victoriasee","Lac Victoria","Lago Vitória","Lago Vittoria"],"Lake Superior":["Lago Superior","Oberer See","Lac Supérieur","Lago Superior","Lago Superiore"],"Lake Baikal":["Lago Baikal","Baikalsee","Lac Baïkal","Lago Baikal","Lago Bajkal"],"Lake Malawi":["Lago Malaui","Malawisee","Lac Malawi","Lago Malawi","Lago Malawi"],"Lake Chad":["Lago Chad","Tschadsee","Lac Tchad","Lago Chade","Lago Ciad"],"London":["Londres","","Londres","Londres","Londra"],"Vienna":["Viena","Wien","Vienne","Viena",""],"Mexico City":["Ciudad de México","Mexiko-Stadt","Mexico","Cidade do México","Città del Messico"],"Beijing":["Pekín","Peking","Pékin","Pequim","Pechino"],"New York":["Nueva York","","","Nova York",""],"Tokyo":["Tokio","Tokio","","Tóquio",""],"Paris":["París","","","","Parigi"],"Rome":["Roma","Rom","","Roma","Roma"],"Munich":["Múnich","München","","Munique","Monaco di Baviera"],"Moscow":["Moscú","Moskau","Moscou","Moscou","Mosca"],"Cairo":["El Cairo","Kairo","Le Caire","","Il Cairo"],"Lisbon":["Lisboa","Lissabon","Lisbonne","Lisboa","Lisbona"],"Athens":["Atenas","Athen","Athènes","Atenas","Atene"],"Brussels":["Bruselas","Brüssel","Bruxelles","Bruxelas","Bruxelles"],"Warsaw":["Varsovia","Warschau","Varsovie","Varsóvia","Varsavia"],"Prague":["Praga","Prag","","Praga","Praga"],"Cologne":["Colonia","Köln","","Colônia","Colonia"],"Milan":["Milán","Mailand","","Milão","Milano"],"Naples":["Nápoles","Neapel","","Nápoles","Napoli"],"Copenhagen":["Copenhague","Kopenhagen","Copenhague","Copenhague","Copenaghen"],"Stockholm":["Estocolmo","","","Estocolmo","Stoccolma"],"Istanbul":["Estambul","","","Istambul",""],"Singapore":["Singapur","Singapur","Singapour","Singapura",""],"Cape Town":["Ciudad del Cabo","Kapstadt","Le Cap","Cidade do Cabo","Città del Capo"],"Roman Empire":["Imperio romano","Römisches Reich","Empire romain","Império Romano","Impero romano"],"Empire of Alexander the Great":["Imperio de Alejandro Magno","Alexanderreich","Empire d’Alexandre le Grand","Império de Alexandre, o Grande","Impero di Alessandro Magno"],"Achaemenid Persian Empire":["Imperio aqueménida","Achämenidenreich","Empire achéménide","Império Aquemênida","Impero achemenide"],"Ancient Egypt":["Antiguo Egipto","Altes Ägypten","Égypte antique","Antigo Egito","Antico Egitto"],"Hittite Empire":["Imperio hitita","Hethiterreich","Empire hittite","Império Hitita","Impero ittita"],"Carthaginian Empire":["Imperio cartaginés","Karthagisches Reich","Empire carthaginois","Império Cartaginês","Impero cartaginese"],"Maurya Empire":["Imperio maurya","Maurya-Reich","Empire maurya","Império Máuria","Impero Maurya"],"Han Empire":["Imperio Han","Han-Reich","Empire Han","Império Han","Impero Han"],"Parthian Empire":["Imperio parto","Partherreich","Empire parthe","Império Parta","Impero partico"],"Kingdom of Aksum":["Reino de Aksum","Aksumitisches Reich","Royaume d’Aksoum","Reino de Axum","Regno di Axum"],"Hunnic Empire":["Imperio huno","Hunnenreich","Empire hunnique","Império Huno","Impero unno"],"Gupta Empire":["Imperio gupta","Gupta-Reich","Empire gupta","Império Gupta","Impero Gupta"],"Byzantine Empire":["Imperio bizantino","Byzantinisches Reich","Empire byzantin","Império Bizantino","Impero bizantino"],"Umayyad Caliphate":["Califato omeya","Kalifat der Umayyaden","Califat omeyyade","Califado Omíada","Califfato omayyade"],"Abbasid Caliphate":["Califato abasí","Kalifat der Abbasiden","Califat abbasside","Califado Abássida","Califfato abbaside"],"Carolingian Empire":["Imperio carolingio","Karolingerreich","Empire carolingien","Império Carolíngio","Impero carolingio"],"Tang Empire":["Imperio Tang","Tang-Reich","Empire Tang","Império Tang","Impero Tang"],"Ghana Empire":["Imperio de Ghana","Ghana-Reich","Empire du Ghana","Império do Gana","Impero del Ghana"],"Toltec Empire":["Imperio tolteca","Toltekenreich","Empire toltèque","Império Tolteca","Impero tolteco"],"Khmer Empire":["Imperio jemer","Khmer-Reich","Empire khmer","Império Khmer","Impero Khmer"],"Holy Roman Empire":["Sacro Imperio Romano Germánico","Heiliges Römisches Reich","Saint-Empire romain germanique","Sacro Império Romano-Germânico","Sacro Romano Impero"],"Mongol Empire":["Imperio mongol","Mongolisches Reich","Empire mongol","Império Mongol","Impero mongolo"],"Mali Empire":["Imperio de Malí","Mali-Reich","Empire du Mali","Império do Mali","Impero del Mali"],"Timurid Empire":["Imperio timúrida","Timuridenreich","Empire timouride","Império Timúrida","Impero timuride"],"Aztec Empire":["Imperio azteca","Aztekenreich","Empire aztèque","Império Asteca","Impero azteco"],"Songhai Empire":["Imperio songhai","Songhai-Reich","Empire songhaï","Império Songai","Impero Songhai"],"Ming Empire":["Imperio Ming","Ming-Reich","Empire Ming","Império Ming","Impero Ming"],"Inca Empire":["Imperio inca","Inkareich","Empire inca","Império Inca","Impero inca"],"Ottoman Empire":["Imperio otomano","Osmanisches Reich","Empire ottoman","Império Otomano","Impero ottomano"],"Mughal Empire":["Imperio mogol","Mogulreich","Empire moghol","Império Mogol","Impero Moghul"],"Qing Empire":["Imperio Qing","Qing-Reich","Empire Qing","Império Qing","Impero Qing"],"Kingdom of Buganda":["Reino de Buganda","Königreich Buganda","Royaume du Buganda","Reino de Buganda","Regno di Buganda"],"Zulu Kingdom":["Reino zulú","Zulureich","Royaume zoulou","Reino Zulu","Regno zulu"],"Russian Empire":["Imperio ruso","Russisches Kaiserreich","Empire russe","Império Russo","Impero russo"],"Austria-Hungary":["Austria-Hungría","Österreich-Ungarn","Autriche-Hongrie","Áustria-Hungria","Austria-Ungheria"],"Soviet Union":["Unión Soviética","Sowjetunion","Union soviétique","União Soviética","Unione Sovietica"]};
 Object.assign(NAMES,{"African Union": ["Unión Africana", "Afrikanische Union", "Union africaine", "União Africana", "Unione africana"], "East African Community": ["Comunidad de África Oriental", "Ostafrikanische Gemeinschaft", "Communauté d’Afrique de l’Est", "Comunidade da África Oriental", "Comunità dell’Africa orientale"], "Mercosur": ["", "", "", "Mercosul", ""], "Arab League": ["Liga Árabe", "Arabische Liga", "Ligue arabe", "Liga Árabe", "Lega araba"], "Nordic countries": ["Países nórdicos", "Nordische Länder", "Pays nordiques", "Países nórdicos", "Paesi nordici"], "Andes": ["", "Anden", "", "", "Ande"], "Berlin": ["Berlín", "", "", "Berlim", "Berlino"], "Shanghai": ["Shanghái", "", "", "Xangai", ""]});
 const ISO={"Zimbabwe":"ZW","Zambia":"ZM","Yemen":"YE","Vietnam":"VN","Venezuela":"VE","Vatican":"VA","Vanuatu":"VU","Uzbekistan":"UZ","Uruguay":"UY","Micronesia":"FM","Marshall Is.":"MH","N. Mariana Is.":"MP","U.S. Virgin Is.":"VI","Guam":"GU","American Samoa":"AS","Puerto Rico":"PR","United States of America":"US","S. Geo. and the Is.":"GS","Br. Indian Ocean Ter.":"IO","Saint Helena":"SH","Pitcairn Is.":"PN","Anguilla":"AI","Falkland Is.":"FK","Cayman Is.":"KY","Bermuda":"BM","British Virgin Is.":"VG","Turks and Caicos Is.":"TC","Montserrat":"MS","Jersey":"JE","Guernsey":"GG","Isle of Man":"IM","United Kingdom":"GB","United Arab Emirates":"AE","Ukraine":"UA","Uganda":"UG","Turkmenistan":"TM","Turkey":"TR","Tunisia":"TN","Trinidad and Tobago":"TT","Tonga":"TO","Togo":"TG","Timor-Leste":"TL","Thailand":"TH","Tanzania":"TZ","Tajikistan":"TJ","Taiwan":"TW","Syria":"SY","Switzerland":"CH","Sweden":"SE","eSwatini":"SZ","Suriname":"SR","S. Sudan":"SS","Sudan":"SD","Sri Lanka":"LK","Spain":"ES","South Korea":"KR","South Africa":"ZA","Somalia":"SO","Solomon Is.":"SB","Slovakia":"SK","Slovenia":"SI","Singapore":"SG","Sierra Leone":"SL","Seychelles":"SC","Serbia":"RS","Senegal":"SN","Saudi Arabia":"SA","S\u00e3o Tom\u00e9 and Principe":"ST","San Marino":"SM","Samoa":"WS","St. Vin. and Gren.":"VC","Saint Lucia":"LC","St. Kitts and Nevis":"KN","Rwanda":"RW","Russia":"RU","Romania":"RO","Qatar":"QA","Portugal":"PT","Poland":"PL","Philippines":"PH","Peru":"PE","Paraguay":"PY","Papua New Guinea":"PG","Panama":"PA","Palau":"PW","Pakistan":"PK","Oman":"OM","Norway":"NO","North Korea":"KP","Nigeria":"NG","Niger":"NE","Nicaragua":"NI","New Zealand":"NZ","Niue":"NU","Cook Is.":"CK","Netherlands":"NL","Aruba":"AW","Cura\u00e7ao":"CW","Nepal":"NP","Nauru":"NR","Namibia":"NA","Mozambique":"MZ","Morocco":"MA","W. Sahara":"EH","Montenegro":"ME","Mongolia":"MN","Moldova":"MD","Monaco":"MC","Mexico":"MX","Mauritius":"MU","Mauritania":"MR","Malta":"MT","Mali":"ML","Maldives":"MV","Malaysia":"MY","Malawi":"MW","Madagascar":"MG","Macedonia":"MK","Luxembourg":"LU","Lithuania":"LT","Liechtenstein":"LI","Libya":"LY","Liberia":"LR","Lesotho":"LS","Lebanon":"LB","Latvia":"LV","Laos":"LA","Kyrgyzstan":"KG","Kuwait":"KW","Kiribati":"KI","Kenya":"KE","Kazakhstan":"KZ","Jordan":"JO","Japan":"JP","Jamaica":"JM","Italy":"IT","Israel":"IL","Palestine":"PS","Ireland":"IE","Iraq":"IQ","Iran":"IR","Indonesia":"ID","India":"IN","Iceland":"IS","Hungary":"HU","Honduras":"HN","Haiti":"HT","Guyana":"GY","Guinea-Bissau":"GW","Guinea":"GN","Guatemala":"GT","Grenada":"GD","Greece":"GR","Ghana":"GH","Germany":"DE","Georgia":"GE","Gambia":"GM","Gabon":"GA","France":"FR","St. Pierre and Miquelon":"PM","Wallis and Futuna Is.":"WF","St-Martin":"MF","St-Barth\u00e9lemy":"BL","Fr. Polynesia":"PF","New Caledonia":"NC","Fr. S. Antarctic Lands":"TF","\u00c5land":"AX","Finland":"FI","Fiji":"FJ","Ethiopia":"ET","Estonia":"EE","Eritrea":"ER","Eq. Guinea":"GQ","El Salvador":"SV","Egypt":"EG","Ecuador":"EC","Dominican Rep.":"DO","Dominica":"DM","Djibouti":"DJ","Greenland":"GL","Faeroe Is.":"FO","Denmark":"DK","Czechia":"CZ","Cyprus":"CY","Cuba":"CU","Croatia":"HR","C\u00f4te d'Ivoire":"CI","Costa Rica":"CR","Dem. Rep. Congo":"CD","Congo":"CG","Comoros":"KM","Colombia":"CO","China":"CN","Macao":"MO","Hong Kong":"HK","Chile":"CL","Chad":"TD","Central African Rep.":"CF","Cabo Verde":"CV","Canada":"CA","Cameroon":"CM","Cambodia":"KH","Myanmar":"MM","Burundi":"BI","Burkina Faso":"BF","Bulgaria":"BG","Brunei":"BN","Brazil":"BR","Botswana":"BW","Bosnia and Herz.":"BA","Bolivia":"BO","Bhutan":"BT","Benin":"BJ","Belize":"BZ","Belgium":"BE","Belarus":"BY","Barbados":"BB","Bangladesh":"BD","Bahrain":"BH","Bahamas":"BS","Azerbaijan":"AZ","Austria":"AT","Australia":"AU","Heard I. and McDonald Is.":"HM","Norfolk Island":"NF","Ashmore and Cartier Is.":"AU","Armenia":"AM","Argentina":"AR","Antigua and Barb.":"AG","Angola":"AO","Andorra":"AD","Algeria":"DZ","Albania":"AL","Afghanistan":"AF","Antarctica":"AQ","Sint Maarten":"SX","Kosovo":"XK"};
+/* intro demo & rotating (Dec 2026) */
+for(const [k,v] of Object.entries({"{n} isn’t as big as it looks": ["{n} no es tan grande como parece", "{n} ist nicht so groß, wie es aussieht", "{n} n’est pas si grand qu’il en a l’air", "{n} não é tão grande quanto parece", "{n} non è grande come sembra"], "On most maps it looks as big as Africa. Moved to the equator, it shrinks to its real size: Africa is 14 times bigger.": ["En casi todos los mapas parece tan grande como África. Llevada al ecuador, se encoge a su tamaño real: África es 14 veces más grande.", "Auf den meisten Karten wirkt es so groß wie Afrika. Am Äquator schrumpft es auf seine echte Größe: Afrika ist 14-mal größer.", "Sur la plupart des cartes, il paraît aussi grand que l’Afrique. Déplacé à l’équateur, il retrouve sa vraie taille : l’Afrique est 14 fois plus grande.", "Na maioria dos mapas parece tão grande quanto a África. Levada ao equador, encolhe ao seu tamanho real: a África é 14 vezes maior.", "Sulla maggior parte delle carte sembra grande quanto l’Africa. Spostata all’equatore, torna alla sua vera dimensione: l’Africa è 14 volte più grande."], "Double-click it to remove it.": ["Haz doble clic encima para quitarla.", "Doppelklick darauf, um es zu entfernen.", "Double-clique dessus pour le retirer.", "Clique duas vezes nela para removê-la.", "Fai doppio clic sopra per toglierla."], "Double-tap it to remove it.": ["Tócala dos veces para quitarla.", "Tippe zweimal darauf, um es zu entfernen.", "Touche-le deux fois pour le retirer.", "Toque duas vezes nela para removê-la.", "Toccala due volte per toglierla."], "…and {n} is bigger than it looks": ["…y {n} es más grande de lo que parece", "…und {n} ist größer, als es aussieht", "…et {n} est plus grand qu’il n’en a l’air", "…e {n} é maior do que parece", "…e {n} è più grande di quanto sembri"], "Near the equator the map shows the country at its true size. Further north it gets stretched, just like Greenland. Drag it around and watch it change.": ["Cerca del ecuador el mapa muestra el país a su tamaño real. Más al norte se estira, igual que Groenlandia. Arrástralo y mira cómo cambia.", "Am Äquator zeigt die Karte das Land in echter Größe. Weiter im Norden wird es gestreckt, genau wie Grönland. Zieh es herum und sieh zu, wie es sich verändert.", "Près de l’équateur, la carte montre le pays à sa vraie taille. Plus au nord, il est étiré, comme le Groenland. Fais-le glisser et regarde-le changer.", "Perto do equador o mapa mostra o país no tamanho real. Mais ao norte, ele é esticado, como a Groenlândia. Arraste-o e veja como muda.", "Vicino all’equatore la carta mostra il paese nelle sue vere dimensioni. Più a nord viene allungato, proprio come la Groenlandia. Trascinalo e guarda come cambia."], "Turn it": ["Gíralo", "Dreh es", "Fais-le tourner", "Gire", "Ruotalo"], "Put two fingers on a shape and twist to rotate it.": ["Pon dos dedos sobre una forma y gíralos para rotarla.", "Leg zwei Finger auf eine Form und dreh sie.", "Pose deux doigts sur une forme et tourne-les pour la faire pivoter.", "Coloque dois dedos sobre uma forma e gire para rotacioná-la.", "Appoggia due dita su una forma e ruotale per girarla."], "Hold Shift and scroll over a shape to rotate it, or use ↺ ↻ in its card.": ["Mantén Mayús y usa la rueda del ratón sobre una forma para girarla, o usa ↺ ↻ en su ficha.", "Halte die Umschalttaste gedrückt und scrolle über einer Form, um sie zu drehen, oder nutze ↺ ↻ in ihrer Karte.", "Maintiens Maj et fais défiler sur une forme pour la faire pivoter, ou utilise ↺ ↻ dans sa fiche.", "Segure Shift e role sobre uma forma para girá-la, ou use ↺ ↻ no cartão dela.", "Tieni premuto Maiusc e scorri su una forma per ruotarla, oppure usa ↺ ↻ nella sua scheda."], "Rotate left": ["Girar a la izquierda", "Nach links drehen", "Pivoter à gauche", "Girar para a esquerda", "Ruota a sinistra"], "Rotate right": ["Girar a la derecha", "Nach rechts drehen", "Pivoter à droite", "Girar para a direita", "Ruota a destra"], "Twist with two fingers to rotate it.": ["Gira con dos dedos para rotarla.", "Mit zwei Fingern drehen.", "Tourne avec deux doigts pour la faire pivoter.", "Gire com dois dedos para rotacioná-la.", "Ruota con due dita per girarla."], "Shift + scroll rotates it.": ["Mayús + rueda la gira.", "Umschalt + Scrollen dreht sie.", "Maj + molette la fait pivoter.", "Shift + rolagem gira a forma.", "Maiusc + rotellina la ruota."]}))['es','de','fr','pt','it'].forEach((l,i)=>{if(v[i])I18N[l][k]=v[i]});
 const LANGS=[['en','English'],['es','Español'],['de','Deutsch'],['fr','Français'],['pt','Português'],['it','Italiano']];
 const LI={es:0,de:1,fr:2,pt:3,it:4},LOC={en:'en-US',es:'es-ES',de:'de-DE',fr:'fr-FR',pt:'pt-BR',it:'it-IT'};
 let lang=(()=>{let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('rsm-lang')}catch(_){}
@@ -501,7 +516,10 @@ function anchorOf(f){
   return d3.geoCentroid(best);
 }
 function viewCenter(){const {w,h}=viewBox(),t=d3.zoomTransform(svg.node()),p=proj.invert(t.invert([w/2,h/2]));return p&&!isNaN(p[0])?[wrap(p[0]),clamp(p[1],-70,75)]:[10,48]}
-function placed(a){const r=d3.geoRotation([-a.cur[0],-a.cur[1]]);return{type:'Feature',geometry:mapGeom(a.local,p=>r.invert(p))}}
+/* a.rot turns the shape around its own centre (degrees), before it is moved to a.cur */
+function placed(a){const r=d3.geoRotation([-a.cur[0],-a.cur[1]]),s=a.rot?d3.geoRotation([0,0,a.rot]):null;return{type:'Feature',geometry:mapGeom(a.local,s?p=>r.invert(s(p)):p=>r.invert(p))}}
+const normDeg=x=>((x%360)+540)%360-180;
+function rotateBy(a,deg){a.rot=normDeg((a.rot||0)+deg*ROT_SIGN);draw(a);introEvent('rotate',a)}
 /* how much the map exaggerates: areas by sec²(lat), lengths by sec(lat) */
 const distortion=(ll,line)=>{const lat=frameLat(ll);const s=1/Math.cos(Math.min(89,Math.abs(lat))*Math.PI/180);return line?s:s*s};
 
@@ -562,15 +580,38 @@ function zoomTo(feature,share=.35){
 }
 
 /* dragging a picked shape */
+const touchAngle=a=>{const [p,q]=[...a.tp.values()];return Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI};
+function twist(a){if(a.tp.size<2)return;const n=touchAngle(a);if(a.ang!=null)rotateBy(a,normDeg(n-a.ang));a.ang=n}
 const drag=d3.drag().clickDistance(12).container(()=>gz.node()).subject(e=>({x:e.x,y:e.y}))
- .on('start',function(e,a){a.dragging=true;a.moved=false;a.t0=Date.now();a.p0=[e.x,e.y];const c=proj(a.cur);a.off=[c[0]-e.x,c[1]-e.y];if(mode==='globe')a.off=[0,0];d3.select(this).classed('dragging',true).raise()})
- .on('drag',(e,a)=>{if(!a.moved){if(Math.hypot(e.x-a.p0[0],e.y-a.p0[1])*K<10)return;a.moved=true;if(tipFor===a)hideTip(true)}const ll=proj.invert([e.x+a.off[0],e.y+a.off[1]]);if(!ll||isNaN(ll[0]))return;if(mode==='flat'&&Math.abs(frameLat(ll))>80)return;a.cur=[wrap(ll[0]),clamp(ll[1],-89,89)];draw(a);updateItem(a)})
- .on('end',function(e,a){a.dragging=false;d3.select(this).classed('dragging',false);
+ .on('start',function(e,a){
+   /* every finger on the shape is its own drag gesture: with two, twisting turns the shape */
+   if(e.identifier!=='mouse'){a.tp=a.tp||new Map();a.tp.set(e.identifier,[e.x,e.y]);
+     if(a.tp.size>=2){a.rotating=true;a.moved=true;a.ang=null;twist(a);if(tipFor===a)hideTip(true);return}}
+   if(a.rotating)return;
+   a.dragging=true;a.moved=false;a.t0=Date.now();a.p0=[e.x,e.y];const c=proj(a.cur);a.off=[c[0]-e.x,c[1]-e.y];if(mode==='globe')a.off=[0,0];d3.select(this).classed('dragging',true)})
+ .on('drag',(e,a)=>{if(a.tp&&a.tp.has(e.identifier))a.tp.set(e.identifier,[e.x,e.y]);if(a.rotating){twist(a);return}if(!a.moved){if(Math.hypot(e.x-a.p0[0],e.y-a.p0[1])*K<10)return;a.moved=true;a.pathEl.raise();if(tipFor===a)hideTip(true)}const ll=proj.invert([e.x+a.off[0],e.y+a.off[1]]);if(!ll||isNaN(ll[0]))return;if(mode==='flat'&&Math.abs(frameLat(ll))>80)return;a.cur=[wrap(ll[0]),clamp(ll[1],-89,89)];draw(a);updateItem(a)})
+ .on('end',function(e,a){
+   if(a.tp){a.tp.delete(e.identifier);a.ang=null}
+   if(a.rotating){if(!a.tp.size){a.rotating=false;a.dragging=false;d3.select(this).classed('dragging',false)}return}
+   a.dragging=false;d3.select(this).classed('dragging',false);
+   if(a.moved)introEvent('drag',a);
    const se=e.sourceEvent;
    if(!a.moved&&se&&se.type.startsWith('touch')&&Date.now()-a.t0<600){
      if(se.cancelable)se.preventDefault();const t=se.changedTouches&&se.changedTouches[0];lastTouchTap=Date.now();tapShape(a,t?t.clientX:0,t?t.clientY:0);
    }});
 let lastTouchTap=0;
+const ROT_SIGN=-1; /* positive geo roll turns shapes anticlockwise on screen; flip so ↻ and a clockwise twist turn clockwise */
+svg.node().addEventListener('touchstart',e=>{
+  const a=active.find(x=>x.tp&&x.tp.size===1&&!x.rotating);if(!a)return;
+  const t=[...e.changedTouches].find(t=>!a.tp.has(t.identifier));if(!t||e.target.closest('.ov path')===a.pathEl.node())return;
+  e.stopImmediatePropagation();e.preventDefault();
+  const id='x'+t.identifier,pt=t=>d3.pointer(t,gz.node());
+  a.tp.set(id,pt(t));a.rotating=true;a.moved=true;a.ang=null;twist(a);if(tipFor===a)hideTip(true);
+  const mv=ev=>{const u=[...ev.changedTouches].find(u=>u.identifier===t.identifier);if(!u)return;a.tp.set(id,pt(u));twist(a)};
+  const up=ev=>{if(![...ev.changedTouches].some(u=>u.identifier===t.identifier))return;a.tp.delete(id);a.ang=null;
+    if(!a.tp.size){a.rotating=false;a.dragging=false}window.removeEventListener('touchmove',mv);window.removeEventListener('touchend',up);window.removeEventListener('touchcancel',up)};
+  window.addEventListener('touchmove',mv,{passive:true});window.addEventListener('touchend',up);window.addEventListener('touchcancel',up);
+},{capture:true,passive:false});
 function tapShape(a,x,y){
   const now=Date.now();
   if(tipFor===a&&now-(a.lastTap||0)<(phone()?450:350)){remove(a);return}
@@ -618,7 +659,7 @@ function moveTo(a,target,ms=1400){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){a.cur=target;draw(a);updateItem(a);return}
   d3.select(a.pathEl.node()).transition().duration(ms).ease(d3.easeCubicInOut).tween('move',()=>t=>{a.cur=interp(t);draw(a);updateItem(a)});
 }
-function remove(a){if(tipFor===a)hideTip(true);a.pathEl.remove();a.lblEl.remove();active=active.filter(x=>x!==a);renderList()}
+function remove(a){introEvent('remove',a);if(tipFor===a)hideTip(true);a.pathEl.remove();a.lblEl.remove();active=active.filter(x=>x!==a);renderList()}
 
 /* side panel */
 function cmpText(a){
@@ -639,7 +680,7 @@ function areaText(a){return a.item.custom?metric(a.item):a.line?(a.item.approx?'
 const touch=matchMedia('(hover:none)').matches;
 function renderList(){
   $('#items').innerHTML=active.map((a,i)=>`<li class="it" style="--c:${a.color}" data-i="${i}"><button class="nm">${esc(a.name)}<small>${esc(areaText(a))}</small></button><button class="x" aria-label="${esc(tr('✕ Remove'))}: ${esc(a.name)}">×</button></li>`).join('')
-    +(active.length?`<p class="items-hint">${tr(touch?'Tap a shape for details. Double-tap it to remove it.':'Point at a shape for details. Double-click or right-click it to remove it.')}</p>`:'');
+    +(active.length?`<p class="items-hint">${tr(touch?'Tap a shape for details. Double-tap it to remove it.':'Point at a shape for details. Double-click or right-click it to remove it.')} ${tr(touch?'Twist with two fingers to rotate it.':'Shift + scroll rotates it.')}</p>`:'');
   $('#clear').hidden=!active.length;
   if(view==='all'&&!$('#all').hidden)drawAll();
 }
@@ -677,7 +718,7 @@ function tipHTML(a){
    ${dd(a.item)?`<div class="desc">${esc(dd(a.item))}</div>`:''}
    <div class="area">${a.line?esc(areaText(a)).replace(' '+esc(tr('km long')),' <small>'+esc(tr('km long'))+'</small>'):esc(areaText(a)).replace(' km²',' <small>km²</small>')}</div>
    <div class="cmp">${cmpText(a)}</div><div class="dist">${distText(a)}</div>
-   <div class="acts"><a href="${wikiUrl(a)}" target="_blank" rel="noopener">Wikipedia ↗</a>${a.home?`<button class="home">${tr('Send home')}</button>`:''}<button class="rm">${tr('✕ Remove')}</button></div>`;
+   <div class="acts"><a href="${wikiUrl(a)}" target="_blank" rel="noopener">Wikipedia ↗</a><button class="rotl" aria-label="${esc(tr('Rotate left'))}" title="${esc(tr('Rotate left'))}">↺</button><button class="rotr" aria-label="${esc(tr('Rotate right'))}" title="${esc(tr('Rotate right'))}">↻</button>${a.home?`<button class="home">${tr('Send home')}</button>`:''}<button class="rm">${tr('✕ Remove')}</button></div>`;
 }
 function showTip(a,x,y,pin){
   tipFor=a;pinned=!!pin;tip.classList.toggle('pin',pinned);tip.style.setProperty('--c',a.color);
@@ -692,7 +733,9 @@ tip.addEventListener('click',tipAct);
 function tipAct(e){
   const a=tipFor;if(!a)return;
   if(e.target.closest('.close'))hideTip(true);
-  else if(e.target.closest('.home')){moveTo(a,a.home,900);hideTip(true)}
+  else if(e.target.closest('.rotl'))rotateBy(a,-15);
+  else if(e.target.closest('.rotr'))rotateBy(a,15);
+  else if(e.target.closest('.home')){a.rot=0;moveTo(a,a.home,900);hideTip(true)}
   else if(e.target.closest('.rm')){remove(a)}
 }
 function wireShape(a){
@@ -701,6 +744,12 @@ function wireShape(a){
    .on('pointerleave',e=>{if(e.pointerType==='mouse')hideTip(false)})
    .on('click',e=>{if(Date.now()-lastTouchTap<800)return;tapShape(a,e.clientX,e.clientY)})
    .on('contextmenu',e=>{e.preventDefault();remove(a)});
+  const n=a.pathEl.node();
+  /* computer: Shift + scroll wheel turns the shape (and must not zoom the map) */
+  n.addEventListener('wheel',e=>{if(!e.shiftKey)return;e.preventDefault();e.stopPropagation();const d=e.deltaY||e.deltaX;if(d)rotateBy(a,Math.sign(d)*Math.min(15,2+Math.abs(d)/8))},{passive:false});
+  /* Mac trackpad twist (Safari) */
+  if(!touch){n.addEventListener('gesturestart',e=>{e.preventDefault();a.g0=a.rot||0});
+    n.addEventListener('gesturechange',e=>{e.preventDefault();a.rot=normDeg(a.g0+e.rotation*ROT_SIGN);draw(a);introEvent('rotate',a)})}
 }
 function updateItem(a){if(tipFor===a&&!tip.hidden){tip.querySelector('.dist').innerHTML=distText(a)}}
 $('#items').addEventListener('click',e=>{
@@ -901,13 +950,71 @@ d3.json('countries-50m.json').then(topo=>{
     for(const f of topojson.feature(x,x.objects.cities).features)items.push(makeItem(f,'City · built-up area','City',{pop:f.properties.pop,ct:f.properties.ct}));
     refreshLists();
   }).catch(()=>{});
-  restoreShared();
+  restoreShared();startIntro();
 }).catch(()=>{$('#loading').textContent=tr('The map could not load. Please refresh.')});
+/* ---------- first visit: two countries move by themselves, then three hints point at them ---------- */
+let intro=null;
+function startIntro(){
+  let seenI=false;try{seenI=localStorage.getItem('rsm-intro')==='1'}catch(_){}
+  const qp=new URLSearchParams(location.search);
+  if((seenI&&qp.get('intro')!=='1')||qp.get('m')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const gl=items.find(i=>i.group==='Country'&&i.name==='Greenland'),cg=items.find(i=>i.group==='Country'&&i.name==='Dem. Rep. Congo');
+  if(!gl||!cg)return;
+  intro={step:-1};
+  setTimeout(()=>{
+    if(!intro||active.length)return endIntro(false);
+    const A=add(gl,null,{noZoom:true}),B=add(cg,null,{noZoom:true});intro.A=A;intro.B=B;
+    setTimeout(()=>{moveTo(A,[-6,5],2800);moveTo(B,phone()?[58,60]:[88,61],2800);setTimeout(()=>intro&&coach(0),3100)},700);
+  },900);
+}
+const COACH=[
+  {who:'A',h:a=>tr('{n} isn’t as big as it looks',{n:a.name}),p:()=>tr('On most maps it looks as big as Africa. Moved to the equator, it shrinks to its real size: Africa is 14 times bigger.')+' '+tr(touch?'Double-tap it to remove it.':'Double-click it to remove it.'),done:'remove'},
+  {who:'B',h:a=>tr('…and {n} is bigger than it looks',{n:a.name}),p:()=>tr('Near the equator the map shows the country at its true size. Further north it gets stretched, just like Greenland. Drag it around and watch it change.'),done:'drag'},
+  {who:'B',h:()=>tr('Turn it'),p:()=>tr(touch?'Put two fingers on a shape and twist to rotate it.':'Hold Shift and scroll over a shape to rotate it, or use ↺ ↻ in its card.'),done:'rotate'}
+];
+function coach(i){
+  if(!intro)return;
+  let st=COACH[i];while(st&&!active.includes(intro[st.who])){i++;st=COACH[i]}
+  if(!st)return endIntro(true);
+  intro.step=i;intro.rotated=0;const a=intro[st.who],el=$('#coach');
+  el.innerHTML=`<p class="step">${esc(tr('Step {i} of {n}',{i:i+1,n:COACH.length}))}</p><h3>${esc(st.h(a))}</h3><p>${esc(st.p(a))}</p><div class="tacts">${i<COACH.length-1?`<button class="vb2" data-k="skip">${esc(tr('Skip'))}</button>`:''}<button class="vb1" data-k="next">${esc(tr(i<COACH.length-1?'Next':'Got it'))}</button></div><i class="arr"></i>`;
+  el.style.setProperty('--c',a.color);el.hidden=false;placeCoach();
+}
+function placeCoach(){
+  if(!intro||intro.step<0){return}
+  const el=$('#coach'),a=intro[COACH[intro.step].who];if(!a||el.hidden)return;
+  const sr=stage.getBoundingClientRect(),b=a.pathEl.node().getBoundingClientRect(),fb=freeBox();
+  const w=el.offsetWidth,h=el.offsetHeight,cx=b.left+b.width/2-sr.left,maxW=fb.w;
+  let L=clamp(cx-w/2,8,Math.max(8,maxW-w-8)),T=b.top-sr.top-h-14,below=false;
+  if(T<8){T=b.bottom-sr.top+14;below=true}
+  /* no room above or below: use the bigger side and let it overlap the edge of the shape, never its middle */
+  if(T+h>fb.h-4){const up=b.top-sr.top,down=fb.h-(b.bottom-sr.top);
+    if(up>=down){T=Math.max(8,up-h-14);below=false}else{T=Math.max(8,Math.min(fb.h-h-4,b.bottom-sr.top+14));below=true}
+    if(T+h>b.top-sr.top&&T<b.bottom-sr.top)below=null}
+  el.style.left=L+'px';el.style.top=T+'px';el.classList.toggle('below',below===true);el.classList.toggle('mid',below===null);
+  el.style.setProperty('--ax',clamp(cx-L,18,w-18)+'px');
+  intro.raf=requestAnimationFrame(placeCoach);
+}
+function introEvent(kind,a){
+  if(!intro||intro.step<0)return;const st=COACH[intro.step];if(intro[st.who]!==a)return;
+  if(kind==='remove'&&st.who==='A'&&kind===st.done){cancelAnimationFrame(intro.raf);setTimeout(()=>coach(intro.step+1),250);return}
+  if(kind==='remove'){endIntro(true);return}
+  if(kind!==st.done)return;
+  if(kind==='rotate'){intro.rotated++;if(intro.rotated<6)return;cancelAnimationFrame(intro.raf);setTimeout(()=>endIntro(true),900);intro.step=-1;return}
+  cancelAnimationFrame(intro.raf);setTimeout(()=>coach(intro.step+1),350);
+}
+function endIntro(remember){
+  if(intro)cancelAnimationFrame(intro.raf);intro=null;$('#coach').hidden=true;
+  if(remember)try{localStorage.setItem('rsm-intro','1')}catch(_){}
+}
+$('#coach').addEventListener('click',e=>{const k=e.target.closest('button');if(!k||!intro)return;
+  if(k.dataset.k==='skip')endIntro(true);else{cancelAnimationFrame(intro.raf);coach(intro.step+1)}});
+
 /* share: the comparison on screen travels in the link (?m=…) */
 const b64e=x=>btoa(unescape(encodeURIComponent(x))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=x=>decodeURIComponent(escape(atob(x.replace(/-/g,'+').replace(/_/g,'/'))));
 function shareLink(){
-  const o={i:active.map(a=>[a.item.group,a.item.name,+a.cur[0].toFixed(2),+a.cur[1].toFixed(2)])};
+  const o={i:active.map(a=>{const x=[a.item.group,a.item.name,+a.cur[0].toFixed(2),+a.cur[1].toFixed(2)];if(a.rot)x.push(Math.round(a.rot));return x})};
   if(!isDefault())o.r=[+flatRot[0].toFixed(1),+flatRot[1].toFixed(1)];
   const base=location.origin+location.pathname;
   return (o.i.length||o.r)?base+'?m='+b64e(JSON.stringify(o)):base;
@@ -938,7 +1045,7 @@ async function restoreShared(){
   await Promise.all([citiesReady,empiresReady,extrasReady]).catch(()=>{});
   if(Array.isArray(o.r)){flatRot=[+o.r[0]||0,+o.r[1]||0,0];setMode('flat')}
   const added=[];
-  for(const [g,n,lo,la] of (o.i||[]).slice(0,12)){const it=items.find(i=>i.group===g&&i.name===n)||items.find(i=>i.name===n);if(!it)continue;const a=add(it,null,{noZoom:true});a.cur=[+lo||0,clamp(+la||0,-89,89)];draw(a);added.push(a)}
+  for(const [g,n,lo,la,ro] of (o.i||[]).slice(0,12)){const it=items.find(i=>i.group===g&&i.name===n)||items.find(i=>i.name===n);if(!it)continue;const a=add(it,null,{noZoom:true});a.cur=[+lo||0,clamp(+la||0,-89,89)];a.rot=normDeg(+ro||0);draw(a);added.push(a)}
   renderList();if(!added.length)return;
   const fc={type:'FeatureCollection',features:added.map(placed)};const [[x0,y0],[x1,y1]]=path.bounds(fc),v=freeBox();
   if(isFinite(x0)&&Math.max((x1-x0)/v.w,(y1-y0)/v.h)<.3)zoomTo(fc,.6);
