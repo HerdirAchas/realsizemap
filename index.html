@@ -911,7 +911,7 @@ d3.json('countries-50m.json').then(topo=>{
     items.push(makeItem(gf,`Group of ${cnt} countries`,'Union'));
   }
   const ant=topojson.feature(topo,topo.objects.countries).features.find(f=>f.properties.name==='Antarctica');
-  if(ant){const it=makeItem(ant,'Continent','Continent');it.place=[20,-5];items.push(it)}
+  if(ant)items.push(makeItem(ant,'Continent','Continent'))
   /* Antarctica is drawn on the base map too (the flat map cuts it off near 85°S, where Mercator runs to infinity) */
   const baseLand=ant?countries.concat(ant):countries;
   for(const w of WONDERS){
