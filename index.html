@@ -535,7 +535,7 @@ function fit(){
     proj=merc;path.projection(merc);merc.rotate(flatRot).center([0,0]);
     const r=d3.geoRotation(flatRot);
     if(W>=620){
-      const box=isDefault()?[[-179.9,-57],[179.9,80]]:[[-179.9,-70],[179.9,70]];
+      const box=isDefault()?[[-179.9,-68],[179.9,80]]:[[-179.9,-70],[179.9,70]];
       merc.fitExtent([[8,8],[v.w-8,v.h-8]],{type:'MultiPoint',coordinates:box.map(p=>r.invert(p))});
     }else{
       merc.scale(1).translate([0,0]);
@@ -912,12 +912,14 @@ d3.json('countries-50m.json').then(topo=>{
   }
   const ant=topojson.feature(topo,topo.objects.countries).features.find(f=>f.properties.name==='Antarctica');
   if(ant){const it=makeItem(ant,'Continent','Continent');it.place=[20,-5];items.push(it)}
+  /* Antarctica is drawn on the base map too (the flat map cuts it off near 85°S, where Mercator runs to infinity) */
+  const baseLand=ant?countries.concat(ant):countries;
   for(const w of WONDERS){
     const f={type:'Feature',properties:{name:w.n},geometry:w.line?{type:'LineString',coordinates:w.line}:{type:'Polygon',coordinates:[w.poly]}};
     if(!w.line&&d3.geoArea(f)>2*Math.PI)f.geometry.coordinates=[w.poly.slice().reverse()];
     const it=makeItem(f,w.k,'Wonder');it.wiki=w.w;it.d=w.d;it.size=w.len||w.area;it.approx=false;items.push(it);
   }
-  gBase.selectAll('path').data(countries).join('path').on('click',(e,f)=>{if(Date.now()-lastTouchTap<800)return;add(items.find(i=>i.f===f))}).append('title');
+  gBase.selectAll('path').data(baseLand).join('path').on('click',(e,f)=>{if(Date.now()-lastTouchTap<800)return;add(items.find(i=>i.f===f))}).append('title');
   for(const c of CUSTOM){const f=shapeFeature(c.s);f.properties={name:c.n,alt:c.k};
     const it=makeItem(f,c.k,c.c);it.custom=true;it.wiki=c.w;it.c=c.c;it.s=c.s;it.d=c.d;
     if(c.s[0]==='area')it.size=c.s[1];else if(c.s[0]==='circle')it.size=Math.PI*c.s[1]*c.s[1]/4;else if(c.s[0]==='ellipse')it.size=Math.PI*c.s[1]*c.s[2]/4;else if(c.s[0]==='rect')it.size=c.s[1]*c.s[2];else if(c.s[0]==='line')it.size=c.s[1];
